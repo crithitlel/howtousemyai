@@ -7,12 +7,6 @@ import { useCompare, MAX_COMPARE } from "@/lib/useToolStore";
 import { findCompareSlug } from "@/lib/compareSlugs";
 import { getToolUrl } from "@/lib/affiliates";
 
-const PRICING_STYLES: Record<string, string> = {
-  Free: "border border-[#aaff00]/40 text-[#aaff00]",
-  Freemium: "border border-[#1877F2]/30 bg-[#1877F2]/10 text-[#4da3ff]",
-  Paid: "border border-[#e41e3f]/50 bg-[#e41e3f]/15 text-[#ff5c78]",
-};
-
 function Mark({ tool, size = 38 }: { tool: Tool; size?: number }) {
   const inner = Math.round(size * 0.58);
   return (
@@ -36,12 +30,18 @@ function Mark({ tool, size = 38 }: { tool: Tool; size?: number }) {
 
 export default function CompareTray() {
   const { compare, remove, clear } = useCompare();
-  const [open, setOpen] = useState(false);
 
   const tools = useMemo(
     () => compare.map((n) => TOOLS.find((t) => t.name === n)).filter(Boolean) as Tool[],
     [compare]
   );
+
+  return tools.length ? <ActiveTray tools={tools} remove={remove} clear={clear} /> : null;
+}
+
+// Unmounting the empty tray resets the drawer and releases its scroll lock.
+function ActiveTray({ tools, remove, clear }: { tools: Tool[] } & Pick<ReturnType<typeof useCompare>, "remove" | "clear">) {
+  const [open, setOpen] = useState(false);
 
   // lock scroll while drawer open
   useEffect(() => {
@@ -57,13 +57,8 @@ export default function CompareTray() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // auto-close drawer if everything was removed
-  useEffect(() => { if (tools.length === 0) setOpen(false); }, [tools.length]);
-
   const verdictSlug = tools.length === 2 ? findCompareSlug(tools[0].name, tools[1].name) : null;
   const sameCategory = tools.length > 1 && tools.every((t) => t.category === tools[0].category);
-
-  if (tools.length === 0) return null;
 
   return (
     <>
@@ -121,7 +116,7 @@ export default function CompareTray() {
                   </div>
                   <div className="cmp-row">
                     <span className="cmp-row-k mono">LICENSE</span>
-                    <span className={`cmp-pill ${PRICING_STYLES[t.pricing]}`}>{t.pricing.toUpperCase()}</span>
+                    <span className={`self-start v2-pill v2-pill-${t.pricing.toLowerCase()}`}>{t.pricing.toUpperCase()}</span>
                   </div>
                   <div className="cmp-row cmp-row-desc">
                     <span className="cmp-row-k mono">BRIEF</span>
@@ -142,7 +137,7 @@ export default function CompareTray() {
                   READ FULL VERDICT · {tools[0].name} vs {tools[1].name} ▸
                 </Link>
               ) : (
-                <span className="cmp-foot-note mono">// NO EDITORIAL VERDICT ON FILE FOR THIS PAIR</span>
+                <span className="cmp-foot-note mono">{"// NO EDITORIAL VERDICT ON FILE FOR THIS PAIR"}</span>
               )}
               <button className="cmp-foot-clear" onClick={() => { clear(); setOpen(false); }}>CLEAR ALL</button>
             </div>

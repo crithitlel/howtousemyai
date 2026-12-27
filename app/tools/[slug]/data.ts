@@ -5497,9 +5497,3 @@ export const TOOLS_DATA: ToolData[] = [
 export function slugify(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
-
-export const PRICING_STYLES: Record<string, { badge: string; label: string }> = {
-  Free: { badge: "border border-[#aaff00]/40 text-[#aaff00]", label: "FREE" },
-  Freemium: { badge: "border border-[#1877F2]/30 bg-[#1877F2]/10 text-[#4da3ff]", label: "FREEMIUM" },
-  Paid: { badge: "border border-[#e41e3f]/50 bg-[#e41e3f]/15 text-[#ff5c78]", label: "PAID" },
-};

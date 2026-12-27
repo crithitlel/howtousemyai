@@ -1,5 +1,6 @@
+:root {--wordmark:#f5f8ff}
 /* Shared HowToUseMyAI wordmark and neural orbit. */
-.neural-logo {display:block;flex:none;filter:drop-shadow(0 0 5px #0965ff77)}
+.neural-logo {display:block;flex:none;filter:drop-shadow(0 0 3px #387eff66)}
 .neural-core {transform-origin:24px 24px}
 @media(prefers-reduced-motion:no-preference) {
   .neural-core {animation:neural-spin 23s linear infinite}
@@ -17,14 +18,14 @@ body:has(.lab-pause[data-paused=true]) .neural-logo * {animation-play-state:paus
 }
 .orbit-nav header:after {display:none}
 .orbit-nav .orbit-brand,.orbit .orbit-brand {
-  margin-left:clamp(7px,1.12vw,22px);color:#f5f8ff;
+  margin-left:clamp(7px,1.12vw,22px);color:var(--wordmark);
   font:600 clamp(14px,1.14vw,19px)/1 var(--font-inter),sans-serif;letter-spacing:.285em;
 }
 .orbit-brand .neural-logo {display:block;width:clamp(33px,2.58vw,44px);height:auto;margin-right:1.15em}
 .orbit-nav .orbit-brand b,.interior-nav[data-section="/lab"] .orbit-brand b {color:inherit;font-weight:inherit}
 .orbit-nav .orbit-brand em {font-size:1em;color:#ff1635;margin-left:.7em;padding-left:1em;border-color:#67adf4;letter-spacing:.17em}
 .orbit-nav #orbit-menu svg {width:clamp(23px,1.83vw,30px);stroke-width:1.22}
-.orbit-nav .quick-find {gap:14px;font-size:clamp(14px,1.04vw,18px);font-weight:500;color:#edf3ff}
+.orbit-nav .quick-find {gap:14px;font-family:var(--ui-face);font-size:clamp(14px,1.04vw,18px);font-weight:500;color:#edf3ff}
 .orbit-nav .quick-find svg {width:1.35em;height:1.35em}
 .orbit-nav .quick-find kbd {display:none}
 .orbit-nav header .v2-stat,.interior-nav[data-section="/lab"] .v2-stat {
@@ -60,3 +61,68 @@ body:has(.lab-pause[data-paused=true]) .neural-logo * {animation-play-state:paus
   .lab-paths button,.lab-kicker {font-family:var(--font-inter),sans-serif;font-weight:600}
   .lab-paths button {letter-spacing:0}
 }
+
+/* Use the same wordmark and text hierarchy at both ends of each page. */
+.v2-foot-logo {
+  color:var(--wordmark);letter-spacing:.22em;
+  font:600 13px/1.25 var(--ui-face);
+}
+.v2-foot-col a,.v2-foot-mono {font-family:var(--ui-face)}
+.v2-foot-h {
+  color:var(--text-accent);letter-spacing:.14em;text-transform:uppercase;
+  font:600 var(--text-label-size)/1.5 var(--ui-face);
+}
+.v2-foot-mono {font-size:var(--text-caption-size);letter-spacing:.015em;line-height:1.6;color:var(--text-meta)}
+.v2-foot-mono .v2-tok {color:var(--text-accent);font-weight:600}
+@media(max-width:400px) {
+  .v2-foot-grid {column-gap:16px}
+  .v2-foot-logo {letter-spacing:.16em}
+}
+
+/* Keep the display face on titles and navigation markers, Inter on reading and controls. */
+:is(.orbit,.profile-page,.interior-nav ~ .v2-page) :where(p,li,label,select,textarea),
+.orbit-nav :is(input,button,a:not(.orbit-brand)),
+.tcard .tcard-go,.lab-kicker,.lab-paths button,
+.v2-news-form :is(input,button),.cmdk-input,.cmdk-row,.cmp-row-v {font-family:var(--ui-face)}
+.interior-nav ~ .v2-page :is(.v2-pagelead,.v2-pageintro,.wf-card-tagline,.v2-trow-desc,.v2-vs-tag),
+.orbit .v2-primary-desc,.profile-page .dossier-card p {color:var(--text-body)}
+.interior-nav ~ * :is(.dossier-h,.v2-catbar-name,.wf-card-title,.v2-verdict-title),
+.profile-page .display-head,.orbit .v2-sec :is(.v2-sectitle,.v2-primary-name,.v2-news-title) {color:var(--text-heading)}
+.profile-page .display-head {letter-spacing:-.04em;overflow-wrap:anywhere}
+.profile-page .dossier-srow {font-size:var(--text-caption-size)}
+.dossier-srow .k {color:var(--text-meta);letter-spacing:.09em}
+.dossier-srow .v {white-space:normal;overflow-wrap:anywhere}
+.dossier-tips-h,.dossier-tagchip,.v2-cell-go,.tcard .tcard-go {color:var(--text-accent)}
+.orbit .v2-secnum,.v2-news-err {color:#ff637c}
+.orbit .v2-secitem-cat,.v2-news-lead,.cmdk-sub,.cmdk-tag,.cmdk-foot,.cmdk-foot-r,
+.cmp-row-k,.cmp-foot-note,.cmp-drawer-meta {color:var(--text-meta)}
+.v2-news-form input::placeholder {color:var(--text-meta)}
+.v2-news-lead {font-size:14px;line-height:1.6;letter-spacing:.01em}
+.v2-news-form input {letter-spacing:0;font-size:14px}
+.v2-news-form button {letter-spacing:.04em}
+
+/* Small labels, captions and actions share sizes across listing and detail views. */
+:is(.v2-cell-id,.v2-cell-go,.v2-duel-link,.v2-primary-tag,.v2-secitem-cat,.v2-catbar-count,.v2-seclabel,
+    .v2-toppick,.v2-vs-pick,.wf-diff,.wf-step-phase,.wf-outcome-k,.wf-step-tool-lbl,
+    .dossier-tag,.dossier-tips-h,.cmdk-tag,.cmdk-esc,.cmdk-foot,.cmp-row-k,.cmp-drawer-meta,.cmp-foot-note,.cmp-foot-clear,.cmp-drawer-close,.cmp-tray-clear) {
+  font-size:var(--text-label-size);letter-spacing:.075em;
+}
+.guided-layout .v2-toppick {font-size:var(--text-label-size)}
+:is(.v2-readbar,.v2-readbar-dim,.v2-trow-why,.v2-calc-totalsub,.v2-calc-disclaimer,.wf-usecard-meta,
+    .wf-head-time,.wf-chain-name,.dossier-rank-note,.dossier-rank-link,.dossier-tagchip,
+    .v2-news-form button,.v2-news-err,.cmdk-sub) {
+  font-size:var(--text-caption-size);letter-spacing:.025em;
+}
+:is(.orbit,.interior-nav ~ *) :is(.v2-ctabtn,.v2-vs-cta,.v2-visitchip,.v2-submit,.dossier-act) {
+  font:600 13px/1.4 var(--ui-face);letter-spacing:.035em;
+}
+.cmdk-foot {flex-wrap:wrap;gap:8px 14px}
+@media(max-width:520px) {
+  .cmdk-foot-r {display:none}
+  .cmdk-label {overflow:hidden;text-overflow:ellipsis}
+  .v2-news-form button {padding-inline:12px}
+}
+
+:is(.orbit,.interior-nav ~ *) :is(.v2-duel-top,.v2-cell-foot) {font-size:var(--text-label-size);letter-spacing:.07em;color:var(--text-meta)}
+.orbit :is(.v2-duel-vs,.v2-duel-link,.v2-duel-top span:first-child,.v2-cell:hover .v2-cell-go) {color:var(--text-accent)}
+.cmp-chip-x {color:var(--text-meta);font-size:13px}

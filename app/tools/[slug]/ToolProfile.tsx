@@ -7,7 +7,7 @@ import DossierActions from "../../components/DossierActions";
 import FaviconImg from "../../components/FaviconImg";
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
-import { TOOLS_DATA, type ToolData, slugify, PRICING_STYLES } from "./data";
+import { TOOLS_DATA, type ToolData, slugify } from "./data";
 import { PROMPT_LIBS } from "@/lib/prompts";
 
 // SERVER component on purpose: the 300KB+ dossier dataset (TOOLS_DATA) and the
@@ -39,7 +39,7 @@ export function ToolProfile({ slug }: { slug: string }) {
               <h1 className="text-2xl font-bold text-[#e9eef8]">{basicTool.name}</h1>
               <div className="flex items-center gap-2 mt-1">
                 <span className="text-xs px-2 py-0.5 rounded-full bg-[#0d1729] text-[#93a4c3] font-medium">{basicTool.category}</span>
-                <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${basicTool.pricing === "Paid" ? "border border-[#e41e3f]/50 bg-[#e41e3f]/15 text-[#ff5c78]" : basicTool.pricing === "Free" ? "border border-[#aaff00]/40 text-[#aaff00]" : "border border-[#1877F2]/30 bg-[#1877F2]/10 text-[#4da3ff]"}`}>{basicTool.pricing}</span>
+                <span className={`v2-pill v2-pill-${basicTool.pricing.toLowerCase()}`}>{basicTool.pricing}</span>
               </div>
             </div>
           </div>
@@ -88,7 +88,6 @@ export function ToolProfile({ slug }: { slug: string }) {
     similar = [...similar, ...extra].slice(0, 3);
   }
 
-  const pricing = PRICING_STYLES[tool.pricing];
 
   const faqSchema = {
     "@context": "https://schema.org",
@@ -138,9 +137,9 @@ export function ToolProfile({ slug }: { slug: string }) {
       <div className="px-6 pt-6 pb-2 max-w-3xl mx-auto">
         <div className="v2-crumb">
           <Link href="/">HOME</Link>
-          <i>//</i>
+          <i>{"//"}</i>
           <Link href="/tools">{tool.category}</Link>
-          <i>//</i>
+          <i>{"//"}</i>
           <span className="v2-crumb-cur">{tool.name}</span>
         </div>
       </div>
@@ -178,7 +177,7 @@ export function ToolProfile({ slug }: { slug: string }) {
           <div className="dossier-spec">
             <div className="dossier-srow"><span className="k">Name</span><span className="v">{tool.name}</span></div>
             <div className="dossier-srow"><span className="k">Primary use</span><span className="v">{tool.category}</span></div>
-            <div className="dossier-srow"><span className="k">Pricing</span><span className="v">{pricing.label}</span></div>
+            <div className="dossier-srow"><span className="k">Pricing</span><span className="v">{tool.pricing.toUpperCase()}</span></div>
             <div className="dossier-srow"><span className="k">Website</span><span className="v">{tool.domain}</span></div>
           </div>
 
@@ -365,7 +364,7 @@ export function ToolProfile({ slug }: { slug: string }) {
                       {t.shortDescription}
                     </p>
                   </div>
-                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full self-start ${PRICING_STYLES[t.pricing].badge}`}>
+                  <span className={`self-start v2-pill v2-pill-${t.pricing.toLowerCase()}`}>
                     {t.pricing.toUpperCase()}
                   </span>
                 </Link>

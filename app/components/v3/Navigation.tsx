@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Logo from "../Logo";
+import { installHighlights } from "./highlights";
 import LiveClock from "../LiveClock";
 
 
@@ -48,6 +49,7 @@ const items = [
 ];
 
 export default function Navigation({ section }: { section?: string }) {
+  useEffect(installHighlights, []);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {

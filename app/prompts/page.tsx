@@ -26,7 +26,7 @@ export default function PromptsIndex() {
           <Link href="/">HOME</Link> <span className="v2-crumb-sep">{"//"}</span> <span>PROMPTS</span>
         </nav>
 
-        <h1 className="v2-pagetitle">Prompt Libraries</h1>
+        <h1 className="v2-pagetitle">Prompt libraries</h1>
         <p className="v2-pageintro">
           Browse {totalPrompts} examples by tool. Replace the bracketed details with your own and check the result before you use it.
         </p>
@@ -39,7 +39,7 @@ export default function PromptsIndex() {
                 <span className="v2-cell-id">{count} PROMPTS · {lib.sections.length} CATEGORIES</span>
                 <h2>{lib.title}</h2>
                 <p>{lib.intro}</p>
-                <span className="v2-trow-why"><i>▸</i> OPEN LIBRARY</span>
+                <span className="v2-trow-why">Open library →</span>
               </Link>
             );
           })}

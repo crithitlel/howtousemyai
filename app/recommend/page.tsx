@@ -360,7 +360,7 @@ export default function RecommendPage() {
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center">
             <div className="w-8 h-8 border-2 border-[#1877F2] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-            <p className="mono text-[10px] tracking-[0.18em] uppercase text-[#93a4c3]">Running match engine…</p>
+            <p className="mono text-[11px] tracking-[0.18em] uppercase text-[#93a4c3]">Running match engine…</p>
           </div>
         </div>
       }

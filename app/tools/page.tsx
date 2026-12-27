@@ -15,7 +15,7 @@ function ToolsIndexFallback() {
     <div className="py-8">
       {categories.map((cat) => (
         <div key={cat} className="mb-8">
-          <h2 className="mono text-[10px] tracking-[0.18em] text-[#5d6f93] mb-3">{cat.toUpperCase()}</h2>
+          <h2 className="mono text-[11px] tracking-[0.18em] text-[var(--text-meta)] mb-3">{cat.toUpperCase()}</h2>
           <div className="flex flex-wrap gap-x-4 gap-y-2">
             {TOOLS.filter((t) => t.category === cat).map((t) => (
               <Link
@@ -57,8 +57,6 @@ const schema = {
 };
 
 export default function ToolsIndexPage() {
-  const categories = Array.from(new Set(TOOLS.map((t) => t.category))).sort();
-
   return (
     <div className="flex flex-col min-h-screen">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
@@ -69,7 +67,7 @@ export default function ToolsIndexPage() {
         <div className="v2-pagehead">
           <div className="v2-crumb">
             <Link href="/">HOME</Link>
-            <i>//</i>
+            <i>{"//"}</i>
             <span className="v2-crumb-cur">TOOLS</span>
           </div>
           <h1 className="v2-pagetitle">AI tool directory</h1>

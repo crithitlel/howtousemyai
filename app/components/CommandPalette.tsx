@@ -16,7 +16,7 @@ type Item = {
 };
 
 const PAGES: Item[] = [
-  { kind: "page", label: "Local AI Lab", sub: "Hardware and lessons", icon: "◇", href: "/lab", keywords: "ollama mlx llm local hardware memory fine tuning train gpt karpathy qwen" },
+  { kind: "page", label: "Local AI Lab", sub: "Local models and training", icon: "◇", href: "/lab", keywords: "ollama mlx llm local hardware memory fine tuning train karpathy wiki obsidian evaluate compare answers" },
   { kind: "page", label: "All AI Tools", sub: "Directory", icon: "▦", href: "/tools", keywords: "tools directory all browse index" },
   { kind: "page", label: "AI Workflows", sub: "Guides", icon: "◆", href: "/workflows", keywords: "workflow workflows playbook multi tool chain blog video podcast campaign pitch deck app" },
   { kind: "page", label: "Best AI by Use Case", sub: "Categories", icon: "◎", href: "/best-ai-for", keywords: "use case category best for writing coding" },
@@ -35,7 +35,6 @@ const TOOL_ITEMS: Item[] = TOOLS.map((t) => ({
   keywords: `${t.name} ${t.category} ${t.pricing} ${t.description}`.toLowerCase(),
 }));
 
-const ALL = [...PAGES, ...TOOL_ITEMS];
 const TOOL_BY_NAME = new Map(TOOL_ITEMS.map((t) => [t.label, t]));
 
 // Controlled body: mounted only while open. The hotkey listener lives in
@@ -93,9 +92,6 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
     };
   }, []);
 
-  // reset active on query change
-  useEffect(() => setActive(0), [q]);
-
   // keep active item in view
   useEffect(() => {
     const el = listRef.current?.querySelector<HTMLElement>(`[data-idx="${active}"]`);
@@ -105,7 +101,7 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
   const onInputKey = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActive((a) => Math.min(a + 1, results.length - 1));
+      setActive((a) => Math.max(0, Math.min(a + 1, results.length - 1)));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActive((a) => Math.max(a - 1, 0));
@@ -130,7 +126,7 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
             className="cmdk-input"
             placeholder="Search tools and pages…"
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={(e) => { setQ(e.target.value); setActive(0); }}
             onKeyDown={onInputKey}
             spellCheck={false}
             autoComplete="off"

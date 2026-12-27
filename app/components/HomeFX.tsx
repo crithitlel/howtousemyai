@@ -2,17 +2,7 @@
 
 import { useEffect } from "react";
 
-/* ──────────────────────────────────────────────────────────────
-   HomeFX — renders nothing. Holds the homepage's document-level
-   effects so the page itself can be a server component:
-   • v2-shell body class (dark full-bleed shell for this route)
-   • hero parallax custom properties (--px/--py)
-   • scroll-reveal IntersectionObserver
-   • cursor spotlight on glass cards
-   All pointer handlers are rAF-throttled and cache rects instead
-   of calling getBoundingClientRect per event (forced layout).
-   ────────────────────────────────────────────────────────────── */
-
+// Only mounted on the homepage. Shared highlights live in Navigation.
 export default function HomeFX() {
   // dark full-bleed shell for this route only
   useEffect(() => {
@@ -56,25 +46,6 @@ export default function HomeFX() {
     );
     document.querySelectorAll(".v2-reveal").forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, []);
-
-  // cursor-tracking spotlight on glass cards (Linear/Vercel-style light-follows-mouse)
-  useEffect(() => {
-    if (window.matchMedia("(pointer: coarse)").matches) return;
-    let raf = 0;
-    const onMove = (e: PointerEvent) => {
-      const card = (e.target as HTMLElement)?.closest?.(".v2-cell, .v2-duel") as HTMLElement | null;
-      if (!card) return;
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const r = card.getBoundingClientRect();
-        card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-        card.style.setProperty("--my", `${e.clientY - r.top}px`);
-      });
-    };
-    document.addEventListener("pointermove", onMove, { passive: true });
-    return () => { document.removeEventListener("pointermove", onMove); if (raf) cancelAnimationFrame(raf); };
   }, []);
 
   return null;

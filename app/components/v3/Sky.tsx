@@ -79,6 +79,14 @@ export default function Sky() {
     let quality=1, target=1, samples=0, load=0, idle=0, lastInput=-10;
     let vx=0, vy=0, due=0, previousLayout="";
     const sparks: number[][] = [];
+    // Use a shared sprite instead of building hundreds of gradients per frame.
+    const pin=document.createElement("canvas");
+    pin.width=pin.height=48;
+    flare(pin.getContext("2d")!,24,24,24,"#317bff");
+    let scrollDepth=0;
+    function scroll(){
+      scrollDepth=Math.min(1,Math.max(0,window.scrollY/Math.max(1,h)));
+    }
     function layout() {
       const rect = canvas.getBoundingClientRect(),
         box = anchor.getBoundingClientRect();
@@ -88,6 +96,7 @@ export default function Sky() {
       const key=[w,h,box.width,box.height,box.left-rect.left,box.top-rect.top,devicePixelRatio].join();
       if (key===previousLayout) return;
       previousLayout=key;
+      scroll();
       for (const body of planets) body.updated=-Infinity;
       phoneMode = matchMedia("(max-width:700px)").matches;
       d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4400000 / (w * h)));
@@ -197,8 +206,8 @@ export default function Sky() {
     function draw() {
       const time = reduce.matches ? 0 : t;
 
-      const dx = reduce.matches ? 0 : px * 4 + sin(time * 0.08) * 3,
-        dy = reduce.matches ? 0 : py * 3 + sin(time * 0.15) * 2;
+      const dx = reduce.matches ? 0 : px * 7 + sin(time * 0.08) * 3,
+        dy = reduce.matches ? 0 : py * 5 + sin(time * 0.15) * 2 + scrollDepth*Math.min(29,h*.034);
       c.clearRect(0, 0, w, h);
       // Anchor distant pinpoints at device pixel centers. Only nearby
       // layers drift, so the tiny stars remain sharp while moving the mouse.
@@ -212,7 +221,8 @@ export default function Sky() {
           + .08*sin(phase*3+time*1.87);
         const a = Math.min(1, shade*pulse*1.45);
         c.globalAlpha = a * (.57 + .34*depth);
-        flare(c,u,v,radius*(3.4 + 4.9*depth),"#317bff");
+        const extent=radius*(3.4 + 4.9*depth);
+        c.drawImage(pin,u-extent,v-extent,extent*2,extent*2);
         c.fillStyle = "#edf5ff";
         c.globalAlpha = a;
         c.beginPath();
@@ -227,7 +237,7 @@ export default function Sky() {
       }
       c.restore();
       c.save();
-      c.translate(dx * 1.55, dy * 1.55);
+      c.translate(dx * .93, dy * .93);
       for (const [name, u, v, size, a] of phoneMode ? phone : desktop) {
         if (w < 1100 && (name === "CrB" || name === "Tri")) continue;
         c.save();
@@ -236,8 +246,8 @@ export default function Sky() {
         const scale = s * size;
         const twins = name === "Gem";
         for (const path of charts[name]) {
-          c.lineWidth = twins ? 1 : 0.78;
-          c.strokeStyle = twins ? "#a4c6ffce" : "#a4c6ffad";
+          c.lineWidth = twins ? 1 : 0.73;
+          c.strokeStyle = twins ? "#a4c6ffbe" : "#a4c6ff85";
           c.beginPath();
           for (const [x, y] of path) c.lineTo(x * scale, y * scale);
           c.stroke();
@@ -265,17 +275,21 @@ export default function Sky() {
             c.fillStyle = head && i === 5 ? "#ffebc5" : "#eaf1ff";
             c.fill();
           });
-          if (twins && path.length > 5) {
-            const [x, y] = path[4],
-              [xx, yy] = path[5],
-              f = 0.5 - 0.5 * cos(time * 1.33);
-            flare(
-              c,
-              (x + (xx - x) * f) * scale,
-              (y + (yy - y) * f) * scale,
-              4,
-              "#7fb0ff",
-            );
+          if (twins && path.length > 5 && !reduce.matches) {
+            // Both arms send a glint toward Castor and Pollux, then rest.
+            const phase=(time+1.6)%13;
+            if(phase<4.6){
+              const fraction=phase/4.6;
+              const opacity=sin(PI*fraction)**2;
+              for(const direction of [1,-1]){
+                const u=direction>0 ? 4.5*fraction : path.length-1-(path.length-5.5)*fraction;
+                const j=Math.floor(u), f=u-j;
+                const [x,y]=path[j], [xx,yy]=path[j+1];
+                c.globalAlpha=opacity;
+                flare(c,(x+(xx-x)*f)*scale,(y+(yy-y)*f)*scale,8,"#82b3ff");
+              }
+              c.globalAlpha=1;
+            }
           }
         }
         c.restore();
@@ -286,10 +300,11 @@ export default function Sky() {
         const lower = i === 0 || i === 2;
         const wide = w / h > 1.28 && h < 570;
         const side = i === 0 ? .91 : .085;
-        const x = (lower && wide ? side : u) * w + dx*2.4 + 5*s*sin(time*.1+i);
+        const depth=[2.2,1.74,2.48,1.35,1.08][i];
+        const x = (lower && wide ? side : u) * w + dx*depth + 5*s*sin(time*.1+i);
         const clearance = actionBottom + (size+6)*s + 6;
         const baseY = lower && !wide ? Math.max(v*h,clearance) : v*h;
-        const y = baseY + dy*2.4 + 5*s*cos(time*.12+i);
+        const y = baseY + dy*depth + 5*s*cos(time*.12+i);
         // Slow rotating surfaces advance by less than a pixel between
         // refreshes. Their positions and parallax still update every frame.
         const cache=planets[i], radius=size*s;
@@ -386,7 +401,7 @@ export default function Sky() {
       }
     }
     function move(e: PointerEvent) {
-      if (reduce.matches || !visible) return;
+      if (reduce.matches || !visible || e.pointerType==="touch") return;
       lastInput=t;
       tx = e.clientX / innerWidth - 0.5;
       ty = e.clientY / innerHeight - 0.5;
@@ -395,6 +410,8 @@ export default function Sky() {
     const resize = new ResizeObserver(layout);
     replay.addEventListener("click", restart);
     input?.addEventListener("input", fire);
+    input?.addEventListener("focus", fire);
+    window.addEventListener("scroll", scroll, { passive:true });
     resize.observe(canvas);
     resize.observe(anchor);
     resize.observe(anchor.parentElement!);
@@ -411,6 +428,8 @@ export default function Sky() {
     return () => {
       replay.removeEventListener("click", restart);
       input?.removeEventListener("input", fire);
+      input?.removeEventListener("focus", fire);
+      window.removeEventListener("scroll", scroll);
       io.disconnect();
       resize.disconnect();
       cancelAnimationFrame(frame);

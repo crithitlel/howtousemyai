@@ -51,6 +51,23 @@ export function createNetwork(){
       x:0,y:0,z:0,value:0,
     };
   });
+  // Trace each of the seven particle streams with a fine central filament
+  // and a pair of smaller tributaries. All share the particle projection.
+  const steps=64;
+  const fibers=Array.from({length:7*3},(_,id)=>{
+    const sector=Math.floor(id/3), branch=id%3;
+    return Array.from({length:steps+1},(_,i)=>{
+      const f=i/steps;
+      const latitude=PI*(.026+.948*f);
+      const split=branch===0 ? 0 : (branch===1 ? 1 : -1)*sin(f*PI*2)**2;
+      return {
+        latitude,latitudeSin:sin(latitude),
+        angle:sector*turn/7+1.45*latitude+split*(.053+.06*sin(f*11+sector)),
+        phase:sector*1.3+f*7,depth:1+split*.022,n:0,speed:1,dust:false,
+        x:0,y:0,z:0,
+      };
+    });
+  }).flat();
   // Additive light buffer. The blue channel is the maximal component.
   // The canvas is local to the wave, capped independently of screen DPI.
   const layer=document.createElement("canvas");
@@ -58,6 +75,30 @@ export function createNetwork(){
   let buffer: ImageData;
   const touched=new Uint32Array(samples.length*4);
   const red=[55,135,222], green=[125,183,237];
+  // Cache the scattered light just inside the limb of the sphere.
+  const rim=document.createElement("canvas");
+  rim.width=rim.height=768;
+  const ctx=rim.getContext("2d")!;
+  const edgeLight=ctx.createRadialGradient(384,384,0,384,384,384);
+  edgeLight.addColorStop(0,"#0931c000");
+  edgeLight.addColorStop(.62,"#185eff0c");
+  edgeLight.addColorStop(.775,"#216aff40");
+  edgeLight.addColorStop(.80,"#73acff68");
+  edgeLight.addColorStop(.825,"#236aff28");
+  edgeLight.addColorStop(1,"#184eff00");
+  ctx.fillStyle=edgeLight;
+  ctx.fillRect(0,0,768,768);
+  const ruby=document.createElement("canvas");
+  ruby.width=ruby.height=64;
+  const ink=ruby.getContext("2d")!;
+  const rubyGlow=ink.createRadialGradient(32,32,0,32,32,32);
+  rubyGlow.addColorStop(0,"#fff2f3");
+  rubyGlow.addColorStop(.095,"#ff91a1");
+  rubyGlow.addColorStop(.16,"#ff163c");
+  rubyGlow.addColorStop(.32,"#fb052c9a");
+  rubyGlow.addColorStop(1,"#dd002100");
+  ink.fillStyle=rubyGlow;
+  ink.fillRect(0,0,64,64);
   let pulse=-20;
   function render(c:Brush,cx:number,cy:number,r:number,t:number,px:number,py:number,quality=1){
     if(r<1) return;
@@ -106,6 +147,8 @@ export function createNetwork(){
     }
     glow(0,top*r*.65,1.64*r,.13+.21*flare+.09*signal);
     glow(0,0,1.22*r,.135*join);
+    const settled=ease(4.45,5.6,t);
+    if(settled) glow(0,0,1.20*r*breath,settled*(.54+.32*signal),rim);
     // Broad blue light behind the side facing the observer.
     glow(.24*r,-.32*r,.94*r,.14*join);
     glow(-.40*r,.37*r,.86*r,.085*join);
@@ -116,8 +159,9 @@ export function createNetwork(){
     let extentX=0,extentY=0;
     const opening=(.54+.47*express)*(1-join);
     const waveFront=age*2.85-.55;
-    for(let i=0;i<count;i++){
-      const p=samples[i];
+    const fiberFade=ease(2.45,5.25,t);
+    for(let i=fiberFade ? -fibers.length : 0;i<count;i++){
+      const p=i<0 ? fibers[-i-1] : samples[i];
       const lat=p.latitude;
       // Slow shear and traveling ripples split the surface into strands.
       const phi=p.angle+twist+join*( .18*lat+.49*sin(2.32*lat+p.angle*.75-.44*t)
@@ -141,6 +185,7 @@ export function createNetwork(){
       p.x=(cb*x-sb*v)*r*factor;
       p.y=(sb*x+cb*v)*r*factor;
       p.z=back;
+      if(i<0) continue;
       extentX=Math.max(extentX,Math.abs(p.x));
       extentY=Math.max(extentY,Math.abs(p.y));
       const edge=1/(1+back*back*22);
@@ -151,7 +196,8 @@ export function createNetwork(){
       const fade=taper>0 ? ease(count,count-full*taper,i) : 1;
       const intensity=(.19+.58*front+.52*edge+.29*wave+fired*1.45)*
         mix(peak*(.75+express*.7),1,join)*blink*(p.dust?.52:1);
-      p.value=gain*fade*intensity*(.48+.52*p.light)*(p.filament?.94:.59);
+      const grain=samples[i];
+      grain.value=gain*fade*intensity*(.48+.52*grain.light)*(grain.filament?.94:.59);
     }
     // Bilinear splats preserve subpixel travel. Reserve in blocks so the
     // buffer does not reallocate at every frame of the opening wave.
@@ -204,6 +250,39 @@ export function createNetwork(){
     }
     c.globalAlpha=1;
     c.drawImage(layer,0,0,sw,sh,(snapX-halfW)/density,(snapY-halfH)/density,sw/density,sh/density);
+    // Signals travel along the rotating surface, disappearing behind
+    // the sphere. The return path of each pulse fades out at the poles.
+    if(fiberFade){
+      c.lineJoin="round";
+      for(let k=0;k<21;k++){
+        const base=k*(steps+1), trunk=k%3===0;
+        const sector=Math.floor(k/3);
+        const sweep=((t*(.131+sector*.009)+sector*.381)%1);
+        const center=(sector%2?sweep:1-sweep)*steps;
+        const flash=(1-waveFront/PI)*steps;
+        for(let j=0;j<steps;j+=4){
+          const mid=fibers[base+j+2];
+          const front=ease(-.1,.39,mid.z);
+          if(!front) continue;
+          const heat=Math.max(ease(9,0,Math.abs(center-j-2)),signal*ease(12,0,Math.abs(flash-j-2)));
+          c.globalAlpha=fiberFade*front*(trunk?.32:.145)*(.76+heat*1.86);
+          c.strokeStyle=heat>.56?"#bad7ff":"#528eff";
+          c.lineWidth=(trunk?.96:.67)*scale;
+          c.beginPath();
+          for(let a=0;a<=4;a++){
+            const b=fibers[base+j+a];
+            c.lineTo(b.x,b.y);
+          }
+          c.stroke();
+        }
+        if(!trunk)continue;
+        const j=Math.floor(center), a=fibers[base+j], b=fibers[base+Math.min(steps,j+1)];
+        const x=mix(a.x,b.x,center-j),y=mix(a.y,b.y,center-j);
+        const alpha=fiberFade*ease(-.04,.38,a.z)*sin(PI*sweep);
+        glow(x,y,scale*32,.45*alpha);
+        glint(x,y,scale*10,alpha);
+      }
+    }
     // Short, local synapses on the near side only.
     const nodes=Math.min(count,4777);
     if(join>0){
@@ -231,6 +310,31 @@ export function createNetwork(){
       }
       if(i%629===0) glint(p.x,p.y,(5+8*hot)*scale,brightness*1.22);
       else glow(p.x,p.y,scale*(2.3+5*p.light+hot*1.8),brightness,point);
+    }
+    // Tiny ruby impulses on the near side, composited in normal
+    // mode to keep their color even when they cross bright blue grains.
+    if(settled){
+      c.globalCompositeOperation="source-over";
+      for(let k=0;k<7;k++){
+        const phase=(t*.115+k*.369)%1;
+        const u=steps*(.12+.76*phase);
+        const j=Math.floor(u), offset=k*3*(steps+1)+j;
+        const a=fibers[offset], b=fibers[offset+1];
+        const alpha=settled*ease(.04,.38,a.z)*ease(0,.16,phase)*ease(1,.84,phase);
+        if(alpha<.01) continue;
+        const x=mix(a.x,b.x,u-j),y=mix(a.y,b.y,u-j);
+        c.strokeStyle="#ff3154";
+        c.lineWidth=1.2*scale;
+        c.beginPath();c.moveTo(x,y);
+        for(let m=0;m<3;m++){
+          const v=fibers[offset-m];
+          c.lineTo(v.x,v.y);
+        }
+        c.globalAlpha=.78*alpha;
+        c.stroke();
+        glow(x,y,scale*(14+signal*5),alpha,ruby);
+      }
+      c.globalCompositeOperation="lighter";
     }
     // A single bright crest rolls away as the underside closes.
     const focus=(.73+.27*express)*(1-ease(2.2,4.6,t));

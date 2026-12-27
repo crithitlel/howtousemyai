@@ -1,5 +1,6 @@
 import Link from "next/link";
-import Logo from "./Logo";
+import WorkflowCard from "./WorkflowCard";
+import SiteFooter from "./SiteFooter";
 import BrandMark from "./BrandMark";
 import NewsletterSignup from "./NewsletterSignup";
 import { TOOLS, slugify } from "@/lib/tools";
@@ -32,36 +33,51 @@ function SectionBreak({
   );
 }
 
+// Hand-drawn task glyphs use the same 24-unit grid as the menu.
+const glyphs=[
+  "M3 21l3-10 10-8 5 5-8 10-10 3Zm0 0 7-7m4-9 5 5M12 13a1 1 0 1 1-2 0 1 1 0 1 1 2 0",
+  "m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18",
+  "M3 5h13v14H3zM16 10l6-4v12l-6-4",
+  "M3 12a9 9 0 1 0 9-9H8M4 5l4-2-1 4m1 5 3 3 6-7",
+  "M16 16l6 6M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0M6 11l3-3 2 3 3-4",
+  "M3 9h5l11-5v16L8 15H3zM8 9v6l2 6H7l-2-6m17-5v4",
+  "M8 17V6l13-3v12M8 10l13-3M8 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0m13-2a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+  "M3 3h18v18H3zM3 17l5-5 4 4 4-6 5 7M10 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0",
+];
+function TaskGlyph({index}:{index:number}){
+  return <svg className="task-glyph" viewBox="0 0 24 24" aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d={glyphs[index]}/></svg>;
+}
+
 const INDEX = [
-  { label: "WRITING", slug: "writing", n: TOOLS.filter(t=>t.category === "Writing").length },
-  { label: "CODING", slug: "coding", n: TOOLS.filter(t=>t.category === "Coding").length },
-  { label: "VIDEO", slug: "video", n: TOOLS.filter(t=>t.category === "Video").length },
-  { label: "PRODUCTIVITY", slug: "productivity", n: TOOLS.filter(t=>t.category === "Productivity").length },
-  { label: "RESEARCH", slug: "research", n: TOOLS.filter(t=>t.category === "Research").length },
-  { label: "MARKETING", slug: "marketing", n: TOOLS.filter(t=>t.category === "Marketing").length },
-  { label: "MUSIC", slug: "music", n: TOOLS.filter(t=>t.category === "Music").length },
-  { label: "IMAGERY", slug: "image-generation", n: TOOLS.filter(t=>t.category === "Image Generation").length },
+  { label: "Writing", slug: "writing", n: TOOLS.filter(t=>t.category === "Writing").length },
+  { label: "Coding", slug: "coding", n: TOOLS.filter(t=>t.category === "Coding").length },
+  { label: "Video", slug: "video", n: TOOLS.filter(t=>t.category === "Video").length },
+  { label: "Productivity", slug: "productivity", n: TOOLS.filter(t=>t.category === "Productivity").length },
+  { label: "Research", slug: "research", n: TOOLS.filter(t=>t.category === "Research").length },
+  { label: "Marketing", slug: "marketing", n: TOOLS.filter(t=>t.category === "Marketing").length },
+  { label: "Music", slug: "music", n: TOOLS.filter(t=>t.category === "Music").length },
+  { label: "Images", slug: "image-generation", n: TOOLS.filter(t=>t.category === "Image Generation").length },
 ];
 
 const COMPARE = [
   {
     slug: "chatgpt-vs-claude",
-    a: "CHATGPT",
-    b: "CLAUDE",
+    a: "ChatGPT",
+    b: "Claude",
     label: "ASSISTANTS",
     code: "DUEL.01",
   },
   {
     slug: "midjourney-vs-chatgpt-images",
-    a: "MIDJOURNEY",
+    a: "Midjourney",
     b: "ChatGPT Images",
-    label: "IMAGERY",
+    label: "IMAGES",
     code: "DUEL.02",
   },
   {
     slug: "github-copilot-vs-cursor",
-    a: "GITHUB COPILOT",
-    b: "CURSOR",
+    a: "GitHub Copilot",
+    b: "Cursor",
     label: "CODE",
     code: "DUEL.03",
   },
@@ -102,12 +118,11 @@ export default function Directory({ textures = true }: { textures?: boolean }) {
             <i className="v2-cb v2-cb-br" />
             <span className="v2-cell-top">
               <span className="v2-cell-n">01</span>
-              <span className="v2-cell-id">Featured category</span>
+              <TaskGlyph index={0}/>
             </span>
             <span className="v2-cell-name">{INDEX[0].label}</span>
             <span className="v2-cell-lede">
-              The deepest sector — {INDEX[0].n} assistants for drafting,
-              editing, and long-form. Where most missions begin.
+              Turn notes into a first draft, tighten a paragraph, or edit a long document.
             </span>
             <span className="v2-cell-bars" aria-hidden="true">
               {Array.from({ length: 10 }).map((_, b) => (
@@ -128,7 +143,6 @@ export default function Directory({ textures = true }: { textures?: boolean }) {
               key={c.slug}
               href={`/best-ai-for/${c.slug}`}
               className="v2-cell v2-reveal"
-              style={{ transitionDelay: `${(i + 1) * 45}ms` }}
             >
               <i className="v2-cb v2-cb-tl" />
               <i className="v2-cb v2-cb-tr" />
@@ -138,9 +152,7 @@ export default function Directory({ textures = true }: { textures?: boolean }) {
                 <span className="v2-cell-n">
                   {String(i + 2).padStart(2, "0")}
                 </span>
-                <span className="v2-cell-id">
-                  SEC.{String(i + 2).padStart(2, "0")}
-                </span>
+                <TaskGlyph index={i+1}/>
               </span>
               <span className="v2-cell-name">{c.label}</span>
               <span className="v2-cell-bars" aria-hidden="true">
@@ -162,7 +174,6 @@ export default function Directory({ textures = true }: { textures?: boolean }) {
             prefetch={false}
             href="/best-ai-for"
             className="v2-cell v2-cell-cta v2-reveal"
-            style={{ transitionDelay: `${INDEX.length * 45}ms` }}
           >
             <i className="v2-cb v2-cb-tl" />
             <i className="v2-cb v2-cb-tr" />
@@ -173,8 +184,8 @@ export default function Directory({ textures = true }: { textures?: boolean }) {
             </span>
             <span className="v2-cell-name">All categories</span>
             <span className="v2-cell-foot">
-              <span>View all tools</span>
-              <span className="v2-cell-go">OPEN ▸</span>
+              <span>Browse all</span>
+              <span className="v2-cell-go">Explore →</span>
             </span>
           </Link>
         </div>
@@ -212,7 +223,7 @@ export default function Directory({ textures = true }: { textures?: boolean }) {
               <BrandMark tool={featured[0]} size={66} />
               <h3 className="v2-primary-name">{featured[0].name}</h3>
               <p className="v2-primary-desc">{featured[0].description}</p>
-              <span className="v2-primary-link">VIEW TOOL ▸</span>
+              <span className="v2-primary-link">View tool →</span>
               <span className="v2-primary-cross" aria-hidden="true" />
             </Link>
           )}
@@ -267,47 +278,10 @@ export default function Directory({ textures = true }: { textures?: boolean }) {
           </span>
         </div>
 
-        <div
-          className="v2-grid v2-reveal"
-          style={{
-            gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
-          }}
-        >
-          {WORKFLOWS.slice(0, 4).map((w, i) => (
-            <Link
-              prefetch={false}
-              key={w.slug}
-              href={`/workflows/${w.slug}`}
-              className="v2-cell v2-reveal"
-              style={{ transitionDelay: `${i * 45}ms` }}
-            >
-              <i className="v2-cb v2-cb-tl" />
-              <i className="v2-cb v2-cb-tr" />
-              <i className="v2-cb v2-cb-bl" />
-              <i className="v2-cb v2-cb-br" />
-              <span className="v2-cell-top">
-                <span className="v2-cell-n v2-cell-n-icon">{w.icon}</span>
-                <span className="v2-cell-id">{w.difficulty.toUpperCase()}</span>
-              </span>
-              <span className="v2-cell-name">{w.title}</span>
-              <span className="wf-card-flow" style={{ padding: "2px 0 4px" }}>
-                {w.steps.map((s, b) => (
-                  <span key={s.phase} className="wf-flow-step">
-                    <span className="wf-flow-ico">{s.icon}</span>
-                    {b < w.steps.length - 1 && (
-                      <span className="wf-flow-arrow">→</span>
-                    )}
-                  </span>
-                ))}
-              </span>
-              <span className="v2-cell-foot">
-                <span>
-                  {w.time} · {w.steps.length} STEPS
-                </span>
-                <span className="v2-cell-go">RUN ▸</span>
-              </span>
-            </Link>
-          ))}
+        <div className="wf-grid v2-reveal">
+          {WORKFLOWS.slice(0,4).map((w,index) =>
+            <WorkflowCard key={w.slug} w={w} index={index} heading="h3"/>
+          )}
         </div>
         <div
           className="v2-reveal"
@@ -319,7 +293,7 @@ export default function Directory({ textures = true }: { textures?: boolean }) {
             className="v2-ctabtn"
             style={{ display: "inline-flex" }}
           >
-            ◆ ALL {WORKFLOWS.length} WORKFLOWS
+            All {WORKFLOWS.length} workflows →
           </Link>
         </div>
       </section>
@@ -339,13 +313,12 @@ export default function Directory({ textures = true }: { textures?: boolean }) {
         </div>
 
         <div className="v2-duels">
-          {COMPARE.map((c, i) => (
+          {COMPARE.map((c) => (
             <Link
               prefetch={false}
               key={c.slug}
               href={`/compare/${c.slug}`}
               className="v2-duel v2-reveal"
-              style={{ transitionDelay: `${i * 60}ms` }}
             >
               <i className="v2-cb v2-cb-tl" />
               <i className="v2-cb v2-cb-tr" />
@@ -364,7 +337,7 @@ export default function Directory({ textures = true }: { textures?: boolean }) {
                 </span>
                 <span className="v2-duel-side">{c.b}</span>
               </div>
-              <span className="v2-duel-link">VIEW VERDICT ▸</span>
+              <span className="v2-duel-link">View verdict →</span>
             </Link>
           ))}
         </div>
@@ -379,88 +352,7 @@ export default function Directory({ textures = true }: { textures?: boolean }) {
       </section>
 
       {/* ════ FOOTER CONSOLE ════ */}
-      <footer className="v2-footer">
-        <div className="v2-foot-grid">
-          <div className="v2-foot-col">
-            <span className="v2-foot-h">Explore</span>
-            <Link prefetch={false} href="/tools">
-              Tools
-            </Link>
-            <Link prefetch={false} href="/workflows">
-              Workflows
-            </Link>
-            <Link prefetch={false} href="/compare">
-              Compare
-            </Link>
-            <Link prefetch={false} href="/free">
-              Free
-            </Link>
-            <Link prefetch={false} href="/best-ai-for">
-              Use Cases
-            </Link>
-            <Link prefetch={false} href="/prompts">
-              Prompts
-            </Link>
-            <Link prefetch={false} href="/glossary">
-              Glossary
-            </Link>
-            <Link prefetch={false} href="/calculator">
-              Cost Calculator
-            </Link>
-          </div>
-          <div className="v2-foot-col">
-            <span className="v2-foot-h">Company</span>
-            <Link prefetch={false} href="/about">
-              About
-            </Link>
-            <Link prefetch={false} href="/submit">
-              Submit
-            </Link>
-            <Link prefetch={false} href="/privacy">
-              Privacy
-            </Link>
-            <Link prefetch={false} href="/terms">
-              Terms
-            </Link>
-          </div>
-          <div className="v2-foot-brand">
-            <div className="v2-foot-logo">
-              <Logo size={20} />
-              <span>
-                HOWTOUSEMY<b>AI</b>
-              </span>
-            </div>
-            <p className="v2-foot-mono">
-              <span className="v2-tok">{TOOLS.length}</span> AI TOOLS ·{" "}
-              <span className="v2-tok">
-                {new Set(TOOLS.map((t) => t.category)).size}
-              </span>{" "}
-              CATEGORIES
-            </p>
-            <p className="v2-foot-mono v2-foot-dim">
-              © {new Date().getFullYear()} HOWTOUSEMYAI // ALL SYSTEMS RESERVED
-            </p>
-            {textures && (
-              <p className="v2-foot-mono v2-foot-dim">
-                PLANET TEXTURES ·{" "}
-                <a
-                  href="https://www.solarsystemscope.com/textures/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  SOLAR SYSTEM SCOPE
-                </a>{" "}
-                · CC BY 4.0
-              </p>
-            )}
-          </div>
-        </div>
-        <div className="v2-foot-bar" aria-hidden="true">
-          {Array.from({ length: 60 }).map((_, i) => (
-            <i key={i} />
-          ))}
-        </div>
-      </footer>
+      <SiteFooter textures={textures} />
     </>
   );
 }

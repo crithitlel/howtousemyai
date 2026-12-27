@@ -1,7 +1,8 @@
 import Link from "next/link";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
-import { WORKFLOWS, toolsInWorkflow } from "@/lib/workflows";
+import WorkflowCard from "../components/WorkflowCard";
+import { WORKFLOWS } from "@/lib/workflows";
 
 
 export const metadata = {
@@ -22,12 +23,6 @@ export const metadata = {
   },
 };
 
-const DIFF_CLASS: Record<string, string> = {
-  Beginner: "wf-diff-beg",
-  Intermediate: "wf-diff-int",
-  Advanced: "wf-diff-adv",
-};
-
 export default function WorkflowsIndexPage() {
   return (
     <div className="flex flex-col min-h-screen">
@@ -37,7 +32,7 @@ export default function WorkflowsIndexPage() {
         <div className="v2-pagehead">
           <div className="v2-crumb">
             <Link href="/">HOME</Link>
-            <i>//</i>
+            <i>{"//"}</i>
             <span className="v2-crumb-cur">WORKFLOWS</span>
           </div>
           <h1 className="v2-pagetitle">AI workflows</h1>
@@ -46,34 +41,7 @@ export default function WorkflowsIndexPage() {
         </div>
 
         <div className="wf-grid">
-          {WORKFLOWS.map((w, index) => {
-            const tools = toolsInWorkflow(w);
-            return (
-              <Link key={w.slug} href={`/workflows/${w.slug}`} className="v2-panel wf-card">
-                <i className="v2-cb v2-cb-tl" /><i className="v2-cb v2-cb-tr" /><i className="v2-cb v2-cb-bl" /><i className="v2-cb v2-cb-br" />
-                <div className="wf-card-top">
-                  <span className="wf-card-ico">{String(index+1).padStart(2,"0")}</span>
-                  <span className={`wf-diff ${DIFF_CLASS[w.difficulty]}`}>{w.difficulty}</span>
-                </div>
-                <h2 className="wf-card-title">{w.title}</h2>
-                <p className="wf-card-tagline">{w.tagline}</p>
-                <div className="wf-card-flow">
-                  {w.steps.map((s, i) => (
-                    <span key={s.phase} className="wf-flow-step">
-
-                      <span className="wf-flow-name">{s.phase}</span>
-                      {i < w.steps.length - 1 && <span className="wf-flow-arrow">→</span>}
-                    </span>
-                  ))}
-                </div>
-                <div className="wf-card-foot">
-                  <span className="wf-card-meta">{w.time}</span>
-                  <span className="wf-card-meta">{tools.length} tools</span>
-                  <span className="wf-card-go">View steps →</span>
-                </div>
-              </Link>
-            );
-          })}
+          {WORKFLOWS.map((w,index) => <WorkflowCard key={w.slug} w={w} index={index}/>)}
         </div>
 
         <div className="v2-ctapanel v2-panel">

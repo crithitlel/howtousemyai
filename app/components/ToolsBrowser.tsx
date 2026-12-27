@@ -14,12 +14,6 @@ const CAP_TAG_IDS = [
   ...activeTags("platform").map((t) => t.id),
 ];
 
-const PRICING_STYLES: Record<string, string> = {
-  Free: "border border-[#aaff00]/40 text-[#aaff00]",
-  Freemium: "border border-[#1877F2]/30 bg-[#1877F2]/10 text-[#4da3ff]",
-  Paid: "border border-[#e41e3f]/50 bg-[#e41e3f]/15 text-[#ff5c78]",
-};
-
 const PRICING_FILTERS = ["All", "Free", "Freemium", "Paid"] as const;
 type PriceFilter = (typeof PRICING_FILTERS)[number];
 type SortMode = "sector" | "az" | "za";
@@ -62,7 +56,7 @@ const Card = memo(function Card({
               {tool.name}
             </span>
             {tool.isFeatured && (
-              <span className="text-[10px] font-bold bg-[#142a4d] text-[#1877F2] rounded-full px-1.5 py-0.5 flex-shrink-0">Top</span>
+              <span className="text-[11px] font-bold bg-[#142a4d] text-[var(--text-accent)] rounded-full px-1.5 py-0.5 flex-shrink-0">Top</span>
             )}
             {/* pin / compare controls */}
             <span className="tcard-tools ml-auto flex items-center gap-1 flex-shrink-0">
@@ -85,7 +79,7 @@ const Card = memo(function Card({
           </div>
           <p className="text-xs text-[#93a4c3] leading-snug ">{tool.description}</p>
           <div className="flex items-center justify-between mt-1.5">
-            <span className={`inline-block text-[10px] font-bold rounded-full px-2 py-0.5 ${PRICING_STYLES[tool.pricing]}`}>
+            <span className={`v2-pill v2-pill-${tool.pricing.toLowerCase()}`}>
               {tool.pricing.toUpperCase()}
             </span>
             <span className="tcard-go">View →</span>

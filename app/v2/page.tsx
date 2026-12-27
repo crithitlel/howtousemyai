@@ -38,7 +38,7 @@ const ATLAS: { label: string; href: string; n: number | null; dot: string }[] = 
   { label: "Tools",      href: "/tools",       n: TOOLS.length,        dot: "var(--v2-blue-bright)" },
   { label: "Workflows",  href: "/workflows",   n: WORKFLOWS.length,    dot: "var(--ink-bright)" },
   { label: "Compare",    href: "/compare",     n: COMPARE_SLUGS.size,  dot: "var(--brand-red)" },
-  { label: "Free Tools", href: "/free",        n: FREE_TO_TRY,         dot: "var(--v2-green)" },
+  { label: "Free Tools", href: "/free",        n: FREE_TO_TRY,         dot: "var(--status-blue)" },
   { label: "Prompts",    href: "/prompts",     n: PROMPT_SLUGS.length, dot: "var(--v2-blue)" },
   { label: "Glossary",   href: "/glossary",    n: GLOSSARY.length,     dot: "var(--ink-mid)" },
   { label: "Use Cases",  href: "/best-ai-for", n: null,                dot: "var(--v2-blue-bright)" },

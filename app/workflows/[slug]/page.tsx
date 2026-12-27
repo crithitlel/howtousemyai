@@ -45,7 +45,6 @@ export default async function WorkflowDetailPage({ params }: { params: Promise<{
     "@type": "HowTo",
     name: w.title,
     description: w.tagline,
-    totalTime: w.time,
     step: w.steps.map((s, i) => ({
       "@type": "HowToStep",
       position: i + 1,
@@ -66,15 +65,15 @@ export default async function WorkflowDetailPage({ params }: { params: Promise<{
         <div className="v2-pagehead">
           <div className="v2-crumb">
             <Link href="/">HOME</Link>
-            <i>//</i>
+            <i>{"//"}</i>
             <Link href="/workflows">WORKFLOWS</Link>
-            <i>//</i>
+            <i>{"//"}</i>
             <span className="v2-crumb-cur">{w.title.toUpperCase()}</span>
           </div>
           <div className="wf-head-top">
             <span className="wf-head-ico">{w.icon}</span>
             <span className={`wf-diff ${DIFF_CLASS[w.difficulty]}`}>{w.difficulty}</span>
-            <span className="wf-head-time">⏱ {w.time}</span>
+            <span className="wf-head-time">Estimate · {w.time}</span>
           </div>
           <h1 className="v2-pagetitle">{w.title}</h1>
           <p className="v2-pagelead">{w.tagline}</p>
@@ -83,6 +82,15 @@ export default async function WorkflowDetailPage({ params }: { params: Promise<{
             <span className="wf-outcome-v">{w.outcome}</span>
           </div>
         </div>
+
+        <details className="wf-example">
+          <summary>See a worked example</summary>
+          <dl>
+            <dt>Prompt</dt><dd>{w.example.request}</dd>
+            <dt>Sample result</dt><dd>{w.example.result}</dd>
+            <dt>How to check it</dt><dd>{w.example.check}</dd>
+          </dl>
+        </details>
 
         {/* The tool chain at a glance */}
         <div className="wf-chain">
@@ -113,7 +121,7 @@ export default async function WorkflowDetailPage({ params }: { params: Promise<{
                   </div>
 
                   <div className="wf-step-tool">
-                    <span className="wf-step-tool-lbl">USE</span>
+                    <span className="wf-step-tool-lbl">TRY</span>
                     {primaryHref ? (
                       <Link href={primaryHref} className="wf-tool-chip wf-tool-chip-primary">{s.tool}</Link>
                     ) : (

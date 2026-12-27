@@ -6,6 +6,7 @@ import "./components/v3/orbit.css";
 import "./components/v3/interior.css";
 import "./lab/lab.css";
 import "./components/v3/brand.css";
+import "./components/v3/finish.css";
 import CommandPaletteLauncher from "./components/CommandPaletteLauncher";
 import CompareTray from "./components/CompareTray";
 import SystemBackdrop from "./components/SystemBackdrop";

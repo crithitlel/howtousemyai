@@ -36,7 +36,7 @@ export default function FreeToolsPage() {
         <div className="v2-pagehead">
           <div className="v2-crumb">
             <Link href="/">HOME</Link>
-            <i>//</i>
+            <i>{"//"}</i>
             <span className="v2-crumb-cur">FREE</span>
           </div>
           <h1 className="v2-pagetitle">Free AI tools</h1>
@@ -67,11 +67,11 @@ export default function FreeToolsPage() {
                         <h3 className="text-sm font-semibold text-[#e9eef8] group-hover:text-[#4da3ff] transition-colors truncate">
                           {tool.name}
                         </h3>
-                        <span className="text-[9px] font-bold border border-[#aaff00]/40 text-[#aaff00] px-1.5 py-0.5 rounded-full flex-shrink-0">FREE</span>
+                        <span className="v2-pill v2-pill-free">FREE</span>
                       </div>
                       <p className="text-xs text-[#93a4c3] leading-relaxed line-clamp-2">{tool.description}</p>
                       <div className="flex items-center justify-end mt-1.5">
-                        <span className="tcard-go mono text-[10px] tracking-[0.15em]">OPEN →</span>
+                        <span className="tcard-go">View →</span>
                       </div>
                     </div>
                   </Link>
