@@ -1,18 +1,21 @@
 "use client";
 
 import { useSearchParams, useRouter } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
-import { TOOLS as ALL_TOOLS, slugify, type Tool } from "@/lib/tools";
-import { searchTools, intentTags } from "@/lib/search";
+import { slugify } from "@/lib/tools";
+import { findGuide } from "@/lib/taskGuides";
+import { searchTools } from "@/lib/search";
+import { findCompareSlug } from "@/lib/compareSlugs";
+import PromptCard from "../components/PromptCard";
 import { getToolUrl } from "@/lib/affiliates";
 
 // Step-by-step detail data for top tools
 const TOOL_DETAILS: Record<string,{bestFor:string;steps:string[]}> = {
   "ChatGPT": {
-    "bestFor": "Blog posts and long-form articles, Email drafting and proofreading, Brainstorming and ideation",
+    "bestFor": "Try a project handoff with a short set of notes.",
     "steps": [
       "Open chatgpt.com. Remove confidential information from your notes.",
       "Paste the notes and ask for a handoff with a named owner and deadline for each task.",
@@ -20,11 +23,11 @@ const TOOL_DETAILS: Record<string,{bestFor:string;steps:string[]}> = {
     ]
   },
   "Claude": {
-    "bestFor": "Long documents and reports, Nuanced, careful writing, Complex reasoning tasks",
+    "bestFor": "Try comparing a draft with its original brief.",
     "steps": [
-      "Visit claude.ai and sign in with Google or email.",
-      "Paste your outline or context and describe your tone and audience.",
-      "Use follow-up messages to refine individual sections."
+      "Provide a redacted brief and label the draft separately.",
+      "Ask for one passage that satisfies each requirement and a list of missing details.",
+      "Check the quoted passages before revising the weakest section."
     ]
   },
   "Jasper": {
@@ -245,136 +248,17 @@ const TOOL_DETAILS: Record<string,{bestFor:string;steps:string[]}> = {
   }
 };
 
-// Normalize lib/tools.ts category names to engine category keys
-function normCat(cat: string): string {
-  const map: Record<string, string> = {
-    "Writing": "writing", "Image Generation": "image", "Images": "image", "Design": "image",
-    "Coding": "coding", "Video": "video", "Music": "music",
-    "Research": "research", "Productivity": "productivity",
-    "Marketing": "seo", "Analytics": "data",
-    "Presentations": "presentations", "Support": "support",
-    "HR": "hr", "HR & Recruiting": "hr", "Customer Support": "support", "Finance": "finance",
-  };
-  return map[cat] ?? cat.toLowerCase();
-}
-
-// ---- Recommendation engine ----
-
-function normalize(s: string): string {
-  return s.toLowerCase().replace(/[^\w\s]/g, " ").replace(/\s+/g, " ").trim();
-}
-
-function stem(word: string): string {
-  return word
-    .replace(/ing$/, "").replace(/ings$/, "").replace(/tion$/, "")
-    .replace(/tions$/, "").replace(/ers?$/, "").replace(/ies$/, "y").replace(/s$/, "");
-}
-
-function tokenize(s: string): string[] {
-  return normalize(s).split(" ").filter(Boolean).map(stem);
-}
-
-const ACTION_INTENT_MAP: Array<{ actions: string[]; categories: string[]; weight: number }> = [
-  { actions: ["write", "draft", "writ", "proofread", "edit", "rewrite", "rewrit"], categories: ["writing"], weight: 2 },
-  { actions: ["draw", "design", "generat", "creat", "paint", "illustrat", "make"], categories: ["image"], weight: 1 },
-  { actions: ["code", "program", "debug", "build", "develop", "fix", "script"], categories: ["coding"], weight: 2 },
-  { actions: ["film", "record", "animat", "produc"], categories: ["video"], weight: 2 },
-  { actions: ["compos", "generat", "creat", "make"], categories: ["music"], weight: 1 },
-  { actions: ["research", "find", "summaris", "summariz", "translat", "analys", "analyz", "transcrib"], categories: ["research"], weight: 2 },
-  { actions: ["present", "pitch", "creat", "build", "make"], categories: ["presentations"], weight: 1 },
-  { actions: ["analys", "analyz", "visualis", "visualiz", "forecast", "predict", "chart"], categories: ["data"], weight: 2 },
-  { actions: ["rank", "optimis", "optimiz", "market", "advertis", "promot"], categories: ["seo"], weight: 2 },
-  { actions: ["schedul", "organis", "organiz", "plan", "manag"], categories: ["productivity"], weight: 2 },
-  { actions: ["automat", "respond", "support"], categories: ["support"], weight: 2 },
-];
-
-const INTENT_MAP: Array<{ phrases: string[]; categories: string[]; weight: number }> = [
-  { phrases: ["blog post", "blog article", "write a", "write an", "draft a", "draft an", "cover letter", "email", "essay", "proofread", "grammar check", "caption"], categories: ["writing"], weight: 3 },
-  { phrases: ["logo", "icon", "banner", "poster", "illustration", "artwork", "generate image", "create image", "make image", "make a logo", "design a", "visual", "graphic design", "product photo", "hero image"], categories: ["image"], weight: 3 },
-  { phrases: ["fix my code", "write code", "build an app", "build a website", "debug", "autocompletion", "boilerplate", "refactor", "write a script", "write a function"], categories: ["coding"], weight: 3 },
-  { phrases: ["edit video", "edit a video", "make a video", "create a video", "youtube video", "tiktok video", "short video", "reels", "add captions", "add subtitles", "ai avatar", "talking head", "video voiceover"], categories: ["video"], weight: 3 },
-  { phrases: ["podcast", "edit audio", "edit podcast", "record podcast", "transcribe audio", "transcribe podcast", "background music", "make a song", "write a song", "create music", "generate music", "jingle", "royalty free music", "royalty-free music", "soundtrack"], categories: ["music"], weight: 3 },
-  { phrases: ["transcribe", "transcription", "meeting notes", "meeting transcript", "record meeting"], categories: ["research"], weight: 3 },
-  { phrases: ["research", "find information", "literature review", "academic paper", "scientific evidence", "fact check", "summarize article", "summarise article"], categories: ["research"], weight: 3 },
-  { phrases: ["presentation", "slide deck", "pitch deck", "powerpoint", "keynote", "slideshow", "investor deck"], categories: ["presentations"], weight: 3 },
-  { phrases: ["analyze data", "analyse data", "upload dataset", "csv analysis", "excel analysis", "data chart", "data visualization", "predictive model", "forecast", "spreadsheet analysis"], categories: ["data"], weight: 3 },
-  { phrases: ["seo", "rank on google", "ad creative", "facebook ad", "google ad", "content brief", "keyword research", "social media marketing"], categories: ["seo"], weight: 3 },
-  { phrases: ["manage my calendar", "schedule tasks", "time management", "focus blocks", "to-do", "daily plan", "task manager"], categories: ["productivity"], weight: 3 },
-  { phrases: ["customer support", "chatbot", "help desk", "helpdesk", "faq bot", "support agent", "live chat"], categories: ["support"], weight: 3 },
-];
-
-const CATEGORY_KEYWORDS: Array<{ keywords: string[]; categories: string[]; weight: number }> = [
-  { keywords: ["blog", "article", "essay", "letter", "email", "resume", "cv", "story", "caption", "post", "copy", "content", "grammar", "paragraph", "newsletter", "report"], categories: ["writing"], weight: 2 },
-  { keywords: ["image", "picture", "photo", "illustration", "art", "logo", "design", "graphic", "visual", "portrait", "background", "banner", "icon", "branding", "concept art"], categories: ["image"], weight: 2 },
-  { keywords: ["code", "coding", "program", "programming", "bug", "script", "software", "app", "javascript", "python", "react", "api", "sql", "html", "css", "function", "repository"], categories: ["coding"], weight: 2 },
-  { keywords: ["video", "film", "clip", "animation", "youtube", "reel", "tiktok", "short", "footage", "caption", "subtitle", "channel", "vlog", "creator"], categories: ["video"], weight: 2 },
-  { keywords: ["music", "song", "audio", "sound", "melody", "beat", "track", "jingle", "instrumental", "lyric", "podcast", "episode", "recording", "voice", "voiceover"], categories: ["music"], weight: 2 },
-  { keywords: ["research", "information", "fact", "study", "academic", "paper", "literature", "source", "citation", "evidence", "meeting", "transcript", "note"], categories: ["research"], weight: 2 },
-  { keywords: ["presentation", "slide", "deck", "powerpoint", "keynote", "pitch", "slideshow", "investor"], categories: ["presentations"], weight: 2 },
-  { keywords: ["data", "spreadsheet", "excel", "csv", "chart", "graph", "dashboard", "forecast", "statistic", "number", "metric", "dataset"], categories: ["data"], weight: 2 },
-  { keywords: ["seo", "search engine", "ranking", "google", "keyword", "traffic", "marketing", "ad", "advertising", "campaign", "social media", "brand"], categories: ["seo"], weight: 2 },
-  { keywords: ["customer", "support", "chatbot", "helpdesk", "service", "faq", "ticket"], categories: ["support"], weight: 2 },
-  { keywords: ["productivity", "schedule", "calendar", "task", "plan", "habit", "deadline", "focus", "time"], categories: ["productivity"], weight: 2 },
-];
-
-function getRecommendations(query: string): Tool[] {
-  // Respect capability filters instead of filling remaining slots with unrelated tools.
-  if (intentTags(query).includes("image-editing")) return searchTools(query, 8);
-  const lower = normalize(query);
-  const tokens = tokenize(query).filter(t => t.length > 2 || t === "cv");
-  const scores = new Map(searchTools(query, ALL_TOOLS.length).map(t => [t.name, t.score]));
-  const categoryScores: Record<string, number> = {};
-
-  function addScore(cats: string[], amount: number) {
-    for (const cat of cats) categoryScores[cat] = (categoryScores[cat] ?? 0) + amount;
-  }
-
-  for (const rule of INTENT_MAP) {
-    for (const phrase of rule.phrases) {
-      if ((" "+lower+" ").includes(" "+normalize(phrase)+" ")) addScore(rule.categories, rule.weight);
-    }
-  }
-
-  for (const rule of ACTION_INTENT_MAP) {
-    const matched = rule.actions.filter((a) => tokens.some((t) => t === a || t.startsWith(a)));
-    if (matched.length > 0) addScore(rule.categories, rule.weight * matched.length);
-  }
-
-  for (const rule of CATEGORY_KEYWORDS) {
-    const stemmedKws = rule.keywords.map(stem);
-    const matchCount = stemmedKws.filter((kw) => tokens.some((t) => t === kw || t.startsWith(kw) || kw.startsWith(t))).length;
-    if (matchCount > 0) addScore(rule.categories, rule.weight * matchCount);
-  }
-
-  const toolScores = ALL_TOOLS.map((tool) => {
-    const catScore = categoryScores[normCat(tool.category)] ?? 0;
-    const toolText = normalize(`${tool.name} ${tool.description}`);
-    const toolTokens = tokenize(`${tool.name} ${tool.description}`);
-
-    let directBonus = (scores.get(tool.name) ?? 0) * .32;
-    if (lower.length >= 3 && toolText.includes(lower)) directBonus += 5;
-
-    const overlapCount = tokens.filter((t) =>
-      t.length > 2 && toolTokens.some((tt) => tt.length > 2 && (tt === t || tt.startsWith(t) || t.startsWith(tt)))
-    ).length;
-    directBonus += overlapCount * 0.5;
-
-    // Boost featured tools slightly
-    if (tool.isFeatured && (catScore > 0 || directBonus > 0)) directBonus += 0.5;
-
-    return { tool, score: catScore + directBonus };
-  });
-
-  toolScores.sort((a, b) => b.score - a.score);
-
-  return toolScores.filter(entry => entry.score > 0).slice(0, 8).map(entry => entry.tool);
-}
-
 function RecommendResults() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const query = searchParams.get("q") ?? "";
-  const tools = getRecommendations(query);
+  const tools = searchTools(query);
+  const guide = tools[0]?.reason ? findGuide(query) : undefined;
+  const pair = tools.length===2 && tools[0].score===tools[1].score && /\b(vs|versus|compare|or|and|with)\b/i.test(query);
+  const comparison = tools.length>1 ? findCompareSlug(tools[0].name,tools[1].name) : null;
+  const [active,setActive] = useState("");
+  const view = active===query && guide?.prompt ? "prompt" : "check";
+  const options = guide?.prompt;
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -387,31 +271,39 @@ function RecommendResults() {
             <i>{"//"}</i>
             <span className="v2-crumb-cur">MATCH</span>
           </div>
-          <h1 className="v2-pagetitle">{query ? "Your matches" : "Find an AI tool"}</h1>
+          <h1 className="v2-pagetitle">{pair ? "Compare tools" : guide?.title || (query ? "Your matches" : "Find an AI tool")}</h1>
           <form className="match-search" action="/recommend" role="search">
-            <input name="q" type="search" aria-label="Describe your task" placeholder="What do you want to do?" defaultValue={query} required />
+            <input key={query} name="q" type="search" aria-label="Describe your task" placeholder="What do you want to do?" defaultValue={query} required />
             <button>Search</button>
           </form>
-          <p className="match-status">{tools.length ? `${tools.length} matches for “${query}”` : query ? "No matches yet. Try a broader task or browse all tools." : "Try a task like “edit a photo” or “build an app”."}</p>
+          <p className="match-status">{tools.length ? `${tools.length} ${tools.length === 1 ? "match" : "matches"} for “${query}”` : query ? "No matches yet. Try a broader task or browse all tools." : "Try a task like “edit a photo” or “build an app”."}</p>
         </div>
 
+        {comparison && <Link className="read-compare" href={"/compare/"+comparison}>
+          Compare {tools[0].name} and {tools[1].name} <span aria-hidden="true">→</span>
+        </Link>}
+        {!tools.length && <nav className="recovery" aria-label="Try another search">
+          {["Edit a photo","Write an email","Summarize a PDF","Transcribe a podcast"].map(task=>
+            <Link key={task} href={"/recommend?q="+encodeURIComponent(task)}>{task}</Link>)}
+        </nav>}
+        <div className={guide ? "guided-layout" : ""}>
         <div className="v2-stack matches">
           {tools.map((tool, i) => {
-            const details = TOOL_DETAILS[tool.name];
+            const details = guide || pair ? undefined : TOOL_DETAILS[tool.name];
             const toolSlug = slugify(tool.name);
             const pillClass = `v2-pill v2-pill-${tool.pricing.toLowerCase()}`;
             return (
               <article key={tool.name} className="v2-panel v2-trow">
                 <i className="v2-cb v2-cb-tl" /><i className="v2-cb v2-cb-tr" /><i className="v2-cb v2-cb-bl" /><i className="v2-cb v2-cb-br" />
-                <span className="v2-trow-rank">{String(i + 1).padStart(2, "0")}</span>
+                <span className="v2-trow-rank">{pair ? (i===0?"A":"B") : String(i + 1).padStart(2, "0")}</span>
                 <div className="v2-trow-body">
                   <div className="v2-trow-head">
                     <Link className="v2-trow-name" href={`/tools/${toolSlug}`}>{tool.name}</Link>
-                    {i === 0 && <span className="v2-toppick">TOP PICK</span>}
+                    {guide && i === 0 && <span className="v2-toppick">START HERE</span>}
                     <span className={pillClass}>{tool.pricing}</span>
-                    {tool.isNew && <span className="v2-pill v2-pill-paid">NEW</span>}
+
                   </div>
-                  <p className="v2-trow-desc">{tool.description}</p>
+                  <p className="v2-trow-desc">{tool.reason ?? tool.description}</p>
                   {details && <details className="match-guide">
                     <summary>How to get started</summary>
                     <p>{details.bestFor}</p>
@@ -427,6 +319,26 @@ function RecommendResults() {
           })}
         </div>
 
+        {guide && <aside className="field-note">
+          <svg viewBox="0 0 300 84" width="300" height="84" aria-hidden="true">
+            {Array.from({length:24},(_,i)=><path key={i} d={`M0 53 C80 ${50-i},96 ${i*4-35},150 42 S225 ${74-i*4},300 31`} fill="none" stroke="#74b4ff" opacity={.11+i*.022} strokeWidth=".7"/>)}
+            <circle cx="150" cy="42" r="10" fill="#408bff" opacity=".24"/><circle cx="150" cy="42" r="3" fill="white"/>
+          </svg>
+          {options && <nav className="note-switch" aria-label="Task advice">
+            <button onClick={()=>setActive("")} aria-pressed={view==="check"}>Quality check</button>
+            <button onClick={()=>setActive(query)} aria-pressed={view==="prompt"}>Starter prompt</button>
+          </nav>}
+          <div hidden={view!=="check"}>
+            <h2>How to judge the result</h2>
+            <p>{guide.check}</p>
+          </div>
+          {options && <div hidden={view!=="prompt"}>
+            <h2>Make it yours</h2>
+            <p>Replace the highlighted text before copying. Edits stay on this page.</p>
+            <ul className="starter"><PromptCard source={options} key={query}/></ul>
+          </div>}
+        </aside>}
+        </div>
         <div className="v2-ctapanel v2-panel">
           <i className="v2-cb v2-cb-tl" /><i className="v2-cb v2-cb-tr" /><i className="v2-cb v2-cb-bl" /><i className="v2-cb v2-cb-br" />
           <p>Explore the full directory</p>

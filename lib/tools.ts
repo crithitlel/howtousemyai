@@ -306,7 +306,7 @@ export const TOOLS: Tool[] = [
   },
   {
     "name": "Ideogram",
-    "description": "AI image generator great for text in images.",
+    "description": "Explore poster layouts and lettering from a written description.",
     "category": "Image Generation",
     "pricing": "Freemium",
     "isNew": false,
@@ -390,7 +390,7 @@ export const TOOLS: Tool[] = [
   },
   {
     "name": "Adobe Firefly",
-    "description": "Commercially safe AI image generation built into Adobe tools.",
+    "description": "Generate images and animate a still frame with Adobe’s creative tools.",
     "category": "Design",
     "pricing": "Freemium",
     "isNew": false,
@@ -630,7 +630,7 @@ export const TOOLS: Tool[] = [
   },
   {
     "name": "Descript",
-    "description": "Edit video by editing its transcript, the easiest video editor.",
+    "description": "Edit a recording through its transcript or reduce background noise in speech.",
     "category": "Video",
     "pricing": "Freemium",
     "isNew": false,

@@ -1,3 +1,4 @@
+import { findGuide } from "./taskGuides";
 // ─────────────────────────────────────────────────────────────────────────────
 // Intent-aware search. Goes beyond substring matching by mapping natural-language
 // wording (synonyms, intents, capabilities, use-cases) onto the tag taxonomy, then
@@ -65,10 +66,17 @@ export function intentTags(query: string): string[] {
   if (/\b(apps|websites|scripts? in python|javascript|python)\b/.test(q)) tags.add("coding");
   if (/\b(videos|movies|clips)\b/.test(q)) tags.add("video");
   if (/\b(articles|emails|essays|scripts?)\b/.test(q) && !tags.has("coding")) tags.add("writing");
+  if (/\b(grammar|proofread|newsletter|paragraph|story|rewrite|blogging|stories)\b/.test(q)) tags.add("writing");
+  if (/\b(bugs?|programming|software|html|css|repository)\b/.test(q)) tags.add("coding");
+  if (/\b(portrait|banner|poster|illustrations?|icons?)\b/.test(q)) tags.add("image-generation");
+  if (/\b(scheduler?|deadlines?|tasks?|reminders?)\b/.test(q)) tags.add("productivity");
+  if (/\b(evidence|citations?|papers?|literature review|fact check)\b/.test(q)) tags.add("research");
+  if (/\b(help desk|faq bot|live chat)\b/.test(q)) tags.add("support");
+  if (/\b(dataset|statistics|graphs?|forecast)\b/.test(q)) tags.add("analytics");
   return Array.from(tags);
 }
 
-export type SearchResult = TaggedTool & { score: number };
+export type SearchResult = TaggedTool & { score: number; reason?: string };
 
 /**
  * Rank tools for a query. Combines:
@@ -79,15 +87,47 @@ export type SearchResult = TaggedTool & { score: number };
 export function searchTools(query: string, limit = 8): SearchResult[] {
   const term = query.trim().toLowerCase();
   if (!term) return [];
-  const tokens = tokenize(term);
-  const wantTags = intentTags(term);
+  const exact = TAGGED_TOOLS.find(t=>t.name.toLowerCase()===term);
+  if (exact) return [{...exact,score:120}].slice(0,limit);
+  const free = /\b(free|no cost|without paying)\b/.test(term.replace(/\b(royalty|copyright|watermark|ad)[ -]free\b/g,""));
+  const open = /\bopen[ -]source\b/.test(term);
+  const alternative = /\b(alternatives?|instead of|similar to|replace|like)\b/.test(term);
+  const available = TAGGED_TOOLS.filter(t=>
+    (!free || t.pricing!=="Paid") && (!open || t.tags.includes("open-source")));
+  const normalize = (s:string)=>s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  const parts = term.replace(/^compare\s+/,"").split(/\s+(?:vs\.?|versus|and|or|with)\s+/);
+  if(parts.length===2){
+    const pair=parts.map(v=>available.find(t=>normalize(t.name)===normalize(v)));
+    if(pair[0] && pair[1] && pair[0]!==pair[1])
+      return [{...pair[0],score:100},{...pair[1],score:100}].slice(0,limit);
+  }
+  const words = " "+normalize(term)+" ";
+  const target = alternative ? TAGGED_TOOLS.filter(t=>words.includes(" "+normalize(t.name)+" "))
+    .sort((a,b)=>b.name.length-a.name.length)[0] : undefined;
+  const guide = findGuide(term);
+  if (guide) {
+    const picks=guide.picks.flatMap(([name,reason],index)=>{
+      const tool=available.find(t=>t.name===name && t!==target);
+      return tool ? [{...tool,reason,score:100-index}] : [];
+    });
+    if(picks.length || !target) return picks.slice(0,limit);
+  }
+  if (target) {
+    const capabilities=target.tags.filter(t=>t!=="free-tier" && t!=="api");
+    return available.filter(t=>t!==target && t.category===target.category)
+      .map(t=>({...t,score:1+capabilities.filter(id=>t.tags.includes(id)).length}))
+      .sort((a,b)=>b.score-a.score || a.name.localeCompare(b.name)).slice(0,limit);
+  }
+  const tokens = tokenize(term).filter(t=>!["free","alternatives","alternative","without","paying","cost"].includes(t));
+  const wantTags = intentTags(term).filter(t=>t!=="free-tier" && t!=="open-source");
+  const onlyFilter = /^(free|free tools|free ai tools|open[ -]source( ai)?( tools)?)$/.test(term);
 
   const photoEdit = wantTags.includes("image-editing");
   const appBuild = /\b(build|make|create|develop)\b.*\b(apps?|websites?)\b/.test(term);
-  const scored = TAGGED_TOOLS.map((t) => {
+  const scored = available.map((t) => {
     const name = t.name.toLowerCase();
     const desc = t.description.toLowerCase();
-    let score = 0;
+    let score = onlyFilter ? 1 : 0;
 
     if (name === term) score += 120;
     else if (name.startsWith(term)) score += 70;

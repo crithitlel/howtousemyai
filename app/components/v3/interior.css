@@ -4,7 +4,7 @@ body:has(.interior-nav) :is(.site-bg,.sysbg),.v2-root:has(.interior-nav)::before
   --bar:64px; --beam:0 0 14px #377dee77;
   --v2-dim:#9ab0d1; --ink-mid:#bac9e0; --ink-dim:#96abcb;
   --v2-blue-bright:#88bbff; --v2-line:#243958; --v2-line-2:#3a6196;
-  background:radial-gradient(ellipse 70% 460px at 77% 40px,#112c58,transparent 82%),linear-gradient(#091327,#050b18 800px);
+  isolation:isolate; background:#070d20;
   max-width:none; width:100%;border:none;box-shadow:none;
   color:#edf4ff; color-scheme:dark;
 }
@@ -219,3 +219,41 @@ body:has(.interior-nav) :is(.site-bg,.sysbg),.v2-root:has(.interior-nav)::before
 .interior-nav ~ .v2-page::before {background-position:right center;opacity:1;top:0;height:240px}
 @media(max-width:900px){.interior-nav ~ .v2-page::before {height:170px;opacity:.8}}
 @media(max-width:680px){.interior-nav ~ .v2-page::before {height:104px;width:50%;top:-12px;opacity:.47}}
+
+.guided-layout {display:grid;grid-template-columns:minmax(0,2fr) minmax(265px,1fr);gap:24px;align-items:start;margin-top:28px}
+.guided-layout .matches {margin:0}
+.interior-nav ~ * .guided-layout .matches article:first-child {border-color:#5082c9;background:radial-gradient(ellipse at top left,#1b4079,transparent 76%),#0b1931;box-shadow:inset 0 1px #99cbff35,0 10px 40px #00133866}
+.guided-layout .v2-toppick {background:transparent;padding:0 4px;font-size:10px;letter-spacing:.13em;color:#b6d7ff}
+.guided-layout .v2-toppick:before {content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#81b6ff;box-shadow:0 0 9px #518cff;margin-right:8px;vertical-align:middle}
+.guided-layout .match-links {align-items:center}
+.guided-layout .match-links a {display:inline-flex;align-items:center;min-height:44px}
+.guided-layout article:first-child .match-links a:first-child {padding:0 16px;color:white;background:#1a56b3;border:1px solid #5085d8;border-radius:9px}
+.field-note {padding:0 clamp(18px,2vw,26px) 26px;overflow:hidden;border-radius:16px;border:1px solid #2a456d;background:linear-gradient(165deg,#112a52,#09152a 80%)}
+.field-note svg {width:100%;height:auto;max-height:95px;margin:6px 0;mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+.field-note h2 {font:600 21px/1.25 var(--font-tech),sans-serif;color:#edf5ff;letter-spacing:-.02em}
+.field-note p {margin-top:12px;font-size:15px;line-height:1.65;color:#bfcee6}
+@media(max-width:790px){
+ .guided-layout {display:flex;flex-direction:column;align-items:stretch;gap:16px}
+ .guided-layout .matches {display:contents}
+ .guided-layout article:first-child {order:-2}
+ .field-note {order:-1;padding:19px}
+ .field-note svg {float:right;width:64px;margin:0}
+ .field-note h2 {font-size:18px}
+ .field-note p {clear:both}
+}
+
+/* Task advice */
+.note-switch {display:grid;grid-template-columns:1fr 1fr;border:1px solid #304870;background:#060f22;border-radius:11px;padding:4px;margin-bottom:20px;clear:both}
+.note-switch button {min-height:42px;cursor:pointer;font-size:13px;line-height:1.25;color:#b7cceb;border-radius:7px;padding:5px 3px}
+.note-switch button[aria-pressed=true] {background:linear-gradient(#224d88,#18396c);color:#f2f7ff;box-shadow:inset 0 1px #5084ca}
+.field-note .starter {margin:15px 0 0;padding:0;list-style:none}
+.interior-nav ~ * .starter .prompt-card {grid-template-columns:minmax(0,1fr);padding:14px;background:#07162c;gap:14px}
+.interior-nav ~ * .starter .prompt-card code {font-size:14px;line-height:1.65}
+.starter .prompt-card textarea {min-height:230px;padding:8px}
+.starter .prompt-actions button {padding:0 9px;min-width:0}
+.read-compare,.recovery a {display:inline-flex;gap:12px;align-items:center;padding:9px 16px;color:#c6dfff;border-radius:10px;border:1px solid #385985;background:#0f2342;min-height:44px;font-size:14px}
+.read-compare {margin:12px 0 6px}
+.read-compare:hover,.recovery a:hover {background:#1b396a;color:white}
+.recovery {display:flex;flex-wrap:wrap;gap:10px;margin:1.25rem 0}
+@media(max-width:790px){.field-note:has(.note-switch) svg {display:none}}
+@media(min-width:791px){.guided-layout {grid-template-columns:minmax(0,1.85fr) minmax(300px,1fr)}}

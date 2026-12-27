@@ -1043,7 +1043,8 @@ body::before {
    background-attachment: fixed (scroll-repaint jank). The opaque #070d20
    base is kept so this still hides the global SystemBackdrop exactly like
    the old opaque background did. */
-.v2-root::before {
+.v2-root::before,
+.site-frame:has(.interior-nav)::before {
   content: "";
   position: fixed;
   inset: 0;
