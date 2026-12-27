@@ -13,6 +13,7 @@ const items = [
     "/tools",
     "M14 7a5 5 0 0 0-6-5l3 3-3 3-3-3a5 5 0 0 0 6 6l9 10 2-2-10-9M9 14l-7 6 2 2 7-7M15 9l5-6 2 2-6 5",
   ],
+  ["Local AI Lab", "/lab", "M9 2h6M10 2v7L3 20q0 2 2 2h14q2 0 2-2L14 9V2M7 14h10"],
   [
     "Workflows",
     "/workflows",
@@ -48,6 +49,14 @@ const items = [
 
 export default function Navigation({ section }: { section?: string }) {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (section !== "/lab") return;
+    const check = () => setScrolled(window.scrollY > 6);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, [section]);
   useEffect(() => {
     if (!open) return;
     const desktop = matchMedia("(min-width: 701px)");
@@ -58,7 +67,7 @@ export default function Navigation({ section }: { section?: string }) {
   }, [open]);
   return (
     <div
-      className={section ? "orbit-nav interior-nav" : "orbit-nav"} data-section={section}
+      className={section ? "orbit-nav interior-nav" : "orbit-nav"} data-section={section} data-scrolled={scrolled}
       onBlur={(e) => {
         if (open && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
@@ -88,7 +97,7 @@ export default function Navigation({ section }: { section?: string }) {
           className="orbit-brand"
           onClick={() => setOpen(false)}
         >
-          <Logo size={26} />
+          <Logo size={38} />
           HOWTOUSEMY<b>AI</b>
           <em>V3</em>
         </Link>
@@ -101,7 +110,8 @@ export default function Navigation({ section }: { section?: string }) {
             </svg>
             Search <kbd>⌘ K</kbd>
           </button>
-        ) : <LiveClock />}
+        ) : null}
+        <LiveClock compact />
       </header>
       {open && (
         <button

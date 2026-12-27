@@ -1,0 +1,62 @@
+/* Shared HowToUseMyAI wordmark and neural orbit. */
+.neural-logo {display:block;flex:none;filter:drop-shadow(0 0 5px #0965ff77)}
+.neural-core {transform-origin:24px 24px}
+@media(prefers-reduced-motion:no-preference) {
+  .neural-core {animation:neural-spin 23s linear infinite}
+  .neural-signal {animation:neural-sweep 4.8s linear infinite}
+  @keyframes neural-spin {to{transform:rotate(360deg)}}
+  @keyframes neural-sweep {0%{stroke-dashoffset:11;opacity:0} 9%,58%{opacity:1} 70%,100%{stroke-dashoffset:-100;opacity:0}}
+}
+body:has(.lab-pause[data-paused=true]) .neural-logo * {animation-play-state:paused}
+.site-frame:has(.interior-nav),.orbit {--bar:clamp(50px,3.52vw,60px)}
+.orbit-nav header,.interior-nav[data-section="/lab"] header {
+  padding:0 1.55vw 0 max(8px,2.44vw - 22px);
+  gap:clamp(12px,1.25vw,24px);
+  background:#020917f7;border-bottom:1px solid #1172de;
+  box-shadow:0 1px #145fd266;
+}
+.orbit-nav header:after {display:none}
+.orbit-nav .orbit-brand,.orbit .orbit-brand {
+  margin-left:clamp(7px,1.12vw,22px);color:#f5f8ff;
+  font:600 clamp(14px,1.14vw,19px)/1 var(--font-inter),sans-serif;letter-spacing:.285em;
+}
+.orbit-brand .neural-logo {display:block;width:clamp(33px,2.58vw,44px);height:auto;margin-right:1.15em}
+.orbit-nav .orbit-brand b,.interior-nav[data-section="/lab"] .orbit-brand b {color:inherit;font-weight:inherit}
+.orbit-nav .orbit-brand em {font-size:1em;color:#ff1635;margin-left:.7em;padding-left:1em;border-color:#67adf4;letter-spacing:.17em}
+.orbit-nav #orbit-menu svg {width:clamp(23px,1.83vw,30px);stroke-width:1.22}
+.orbit-nav .quick-find {gap:14px;font-size:clamp(14px,1.04vw,18px);font-weight:500;color:#edf3ff}
+.orbit-nav .quick-find svg {width:1.35em;height:1.35em}
+.orbit-nav .quick-find kbd {display:none}
+.orbit-nav header .v2-stat,.interior-nav[data-section="/lab"] .v2-stat {
+  padding-left:1.7vw;border-left:1px solid #597496;color:#e7efff;letter-spacing:0;
+  font:500 clamp(14px,1.06vw,18px)/1.35 var(--font-inter),sans-serif;font-variant-numeric:tabular-nums;
+}
+.orbit-nav:not(.interior-nav) header .v2-stat {border:0}
+.v2-foot-logo .neural-logo {width:28px;height:28px}
+@media(max-width:900px){
+  .orbit-nav .orbit-brand,.orbit .orbit-brand {font-size:13px;letter-spacing:.19em}
+  .orbit-nav .quick-find {gap:8px}
+}
+@media(max-width:739px){
+  .orbit-nav header,.interior-nav[data-section="/lab"] header {padding:0 8px;gap:5px}
+  .orbit-nav .orbit-brand,.orbit .orbit-brand {margin-left:0;font-size:clamp(10px,3.12vw,13px);letter-spacing:.13em}
+  .orbit-nav .orbit-brand em {margin-left:.55em;padding-left:.65em}
+  .orbit-brand .neural-logo {width:clamp(27px,8vw,34px);margin-right:9px}
+  .orbit-nav .quick-find {font-size:0;gap:0;width:44px;height:44px;padding:0;justify-content:center}
+  .orbit-nav .quick-find svg {width:20px;height:20px}
+  .orbit-nav header .v2-stat,.interior-nav[data-section="/lab"] .v2-stat {display:none}
+}
+@media(min-width:740px){
+  .interior-nav[data-section="/lab"] header {
+    background:linear-gradient(90deg,#020917f7 30%,#03112a69 58%,#03112a1a 74%,#020917ed 84%);
+    border:0;box-shadow:none;
+  }
+  .interior-nav[data-section="/lab"] header:after {
+    display:block;top:auto;bottom:0;height:1.5px;opacity:1;
+    background:linear-gradient(90deg,#167bea 68%,#167bea26 73%,#167bea 77%);
+  }
+  .interior-nav[data-section="/lab"]:is(:has([aria-expanded=true]),[data-scrolled=true]) header {background:#030d20}
+  .orbit-nav .orbit-brand,.orbit .orbit-brand {letter-spacing:.30em}
+  .lab-paths button,.lab-kicker {font-family:var(--font-inter),sans-serif;font-weight:600}
+  .lab-paths button {letter-spacing:0}
+}

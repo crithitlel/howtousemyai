@@ -16,6 +16,7 @@ type Item = {
 };
 
 const PAGES: Item[] = [
+  { kind: "page", label: "Local AI Lab", sub: "Hardware and lessons", icon: "◇", href: "/lab", keywords: "ollama mlx llm local hardware memory fine tuning train gpt karpathy qwen" },
   { kind: "page", label: "All AI Tools", sub: "Directory", icon: "▦", href: "/tools", keywords: "tools directory all browse index" },
   { kind: "page", label: "AI Workflows", sub: "Guides", icon: "◆", href: "/workflows", keywords: "workflow workflows playbook multi tool chain blog video podcast campaign pitch deck app" },
   { kind: "page", label: "Best AI by Use Case", sub: "Categories", icon: "◎", href: "/best-ai-for", keywords: "use case category best for writing coding" },

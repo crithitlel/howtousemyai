@@ -17,6 +17,7 @@ export default function SiteFooter() {
         <div className="v2-foot-col">
           <span className="v2-foot-h">Explore</span>
           <a href="/tools">Tools</a>
+          <a href="/lab">Local AI Lab</a>
           <a href="/workflows">Workflows</a>
           <a href="/compare">Compare</a>
           <a href="/free">Free</a>

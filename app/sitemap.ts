@@ -95,6 +95,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: `${BASE_URL}/lab`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.9,
+    },
+    {
       url: `${BASE_URL}/tools`,
       lastModified: new Date(),
       changeFrequency: "weekly",
