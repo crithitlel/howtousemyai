@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
-import CopyPromptButton from "../../components/CopyPromptButton";
+import PromptCard from "../../components/PromptCard";
 import { PROMPT_LIBS, PROMPT_SLUGS } from "@/lib/prompts";
 
 export function generateStaticParams() {
@@ -64,15 +64,13 @@ export default async function PromptLibraryPage({ params }: { params: Promise<{ 
           </Link>
         </div>
 
+        <p className="edit-tip">Edit a prompt here, then copy it. Changes last until you leave this page.</p>
         {lib.sections.map((section) => (
           <section key={section.title} className="v2-promptsec">
             <h2 className="dossier-h">{section.title}</h2>
             <ul className="v2-promptlist">
-              {section.prompts.map((p) => (
-                <li key={p.slice(0, 60)} className="v2-promptrow v2-panel">
-                  <code>{p.replace(/\\n/g, "\n")}</code>
-                  <CopyPromptButton text={p} />
-                </li>
+              {section.prompts.map((p,i) => (
+                <PromptCard key={i} source={p.replace(/\\n/g, "\n")} />
               ))}
             </ul>
           </section>

@@ -24,8 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const w = workflowBySlug(slug);
   if (!w) return { title: "Not Found" };
-  const year = new Date().getFullYear();
-  const title = `${w.title}: The AI Workflow (${year}) — HowToUseMyAI`;
+  const title = `${w.title}: The AI Workflow — HowToUseMyAI`;
   const description = `${w.tagline} ${w.steps.length} steps, ${w.difficulty.toLowerCase()} level. Outcome: ${w.outcome}`;
   return {
     title,

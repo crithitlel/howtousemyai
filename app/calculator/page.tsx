@@ -22,8 +22,7 @@ export default function CalculatorPage() {
 
         <h1 className="v2-pagetitle">AI Stack Cost Calculator</h1>
         <p className="v2-pageintro">
-          Select the AI tools you actually pay for (or are considering) to see your estimated
-          monthly and yearly spend — one place to see the real cost of your stack.
+          Choose your subscriptions, then enter what you pay in US dollars. Use the pricing links to check a plan before adding it.
         </p>
 
         <CostCalculator />

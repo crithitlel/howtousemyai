@@ -13,11 +13,11 @@
 
 import { TAGGED_TOOLS, tagsForTool, type TaggedTool } from "./tags";
 
-// Phrase → tag ids. Phrases are matched as substrings of the lowercased query, so
+// Phrase → tag ids. Phrases are matched on word boundaries, so
 // multi-word intents ("text to speech") work. Order doesn't matter; all matches apply.
 const SYNONYMS: Array<[string[], string[]]> = [
   [["photo", "picture", "art", "artwork", "drawing", "illustration", "logo", "image", "generate image", "ai art"], ["image-generation"]],
-  [["edit photo", "edit image", "upscale", "remove background", "retouch", "enhance image"], ["image-editing"]],
+  [["photo editor", "image editor", "edit photo", "edit image", "upscale", "remove background", "retouch", "enhance image"], ["image-editing"]],
   [["write", "writing", "essay", "blog", "article", "copy", "content", "draft", "email", "letter"], ["writing"]],
   [["code", "coding", "program", "developer", "build app", "website", "app", "debug", "function"], ["coding"]],
   [["video", "youtube", "reel", "tiktok", "film", "movie", "clip", "make a video"], ["video"]],
@@ -28,7 +28,7 @@ const SYNONYMS: Array<[string[], string[]]> = [
   [["translate", "translation", "language"], ["translation"]],
   [["transcribe", "transcription", "subtitles", "captions", "speech to text"], ["transcription"]],
   [["presentation", "slides", "deck", "pitch", "powerpoint", "keynote"], ["presentations"]],
-  [["marketing", "ads", "advertis", "seo", "social media", "campaign"], ["marketing"]],
+  [["marketing", "ads", "advertising", "advertise", "seo", "social media", "campaign"], ["marketing"]],
   [["analytics", "data", "dashboard", "insights", "metrics", "chart"], ["analytics"]],
   [["productivity", "notes", "organize", "meeting", "calendar", "automate task"], ["productivity"]],
   [["customer support", "support", "helpdesk", "chatbot for", "service"], ["support"]],
@@ -51,11 +51,20 @@ function tokenize(q: string): string[] {
 
 /** Expand a free-text query into the set of tag ids it implies. */
 export function intentTags(query: string): string[] {
-  const q = ` ${query.toLowerCase()} `;
+  const q = " " + query.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ";
   const tags = new Set<string>();
   for (const [phrases, ids] of SYNONYMS) {
-    if (phrases.some((p) => q.includes(p))) ids.forEach((id) => tags.add(id));
+    if (phrases.some(p => q.includes(" " + p.trim().replace(/-/g," ") + " "))) {
+      ids.forEach(id => tags.add(id));
+    }
   }
+  if (/\bphotos?\b|\bimages?\b|\bpictures?\b/.test(q)) {
+    tags.add("image-generation");
+    if (/\b(edit|editing|enhance|enhancing|retouch|remove|fix|restore)\b/.test(q)) tags.add("image-editing");
+  }
+  if (/\b(apps|websites|scripts? in python|javascript|python)\b/.test(q)) tags.add("coding");
+  if (/\b(videos|movies|clips)\b/.test(q)) tags.add("video");
+  if (/\b(articles|emails|essays|scripts?)\b/.test(q) && !tags.has("coding")) tags.add("writing");
   return Array.from(tags);
 }
 
@@ -73,6 +82,8 @@ export function searchTools(query: string, limit = 8): SearchResult[] {
   const tokens = tokenize(term);
   const wantTags = intentTags(term);
 
+  const photoEdit = wantTags.includes("image-editing");
+  const appBuild = /\b(build|make|create|develop)\b.*\b(apps?|websites?)\b/.test(term);
   const scored = TAGGED_TOOLS.map((t) => {
     const name = t.name.toLowerCase();
     const desc = t.description.toLowerCase();
@@ -86,6 +97,16 @@ export function searchTools(query: string, limit = 8): SearchResult[] {
     const tags = t.tags;
     for (const wt of wantTags) if (tags.includes(wt)) score += 18;
 
+    if (photoEdit) {
+      // Other categories also use the word "editor", including text and code editors.
+      const visual = ["Design", "Image Generation"].includes(t.category);
+      const edits = tags.includes("image-editing") || /remove.*background/.test(desc);
+      if (!visual || !edits) return { ...t, score: 0 };
+      score += 20;
+      if (/\b(image|photo) editing\b/.test(desc)) score += 44;
+      if (/background/.test(term) && /remove.*background/.test(desc)) score += 66;
+    }
+    if (appBuild && t.category === "Coding" && /app builder|build.*app|app.*build/.test(desc)) score += 43;
     // raw token recall across name + description
     for (const tok of tokens) {
       if (name.includes(tok)) score += 10;

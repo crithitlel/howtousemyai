@@ -21,7 +21,7 @@ export default function AboutPage() {
             <i>//</i>
             <span className="v2-crumb-cur">ABOUT</span>
           </div>
-          <h1 className="v2-pagetitle">MISSION<span className="v2-tred">.</span>BRIEF</h1>
+          <h1 className="v2-pagetitle">About HowToUseMyAI</h1>
           <p className="v2-pagelead">
             Why this site exists, how we pick tools, and how to put a new one on the map.
           </p>
@@ -31,22 +31,18 @@ export default function AboutPage() {
           <section>
             <h2>What This Site Is</h2>
             <p>
-              There are thousands of AI tools, and most directories just dump them all in a giant
-              list. HowToUseMyAI is different: we keep a hand-picked catalog of {TOOLS.length} tools
-              that actually work, and for each one we explain what it is best at, what it costs, and
-              exactly how to get started in three steps. Describe what you want to do, and we match
-              you with the right tool.
+              Describe a task and the site searches {TOOLS.length} tools by name, category and capability.
+              You can also compare two tools, copy a prompt or follow a workflow from start to finish.
             </p>
           </section>
 
           <section>
             <h2>How We Pick Tools</h2>
             <p>
-              Every tool in the directory is reviewed before it goes live. We look for tools that
-              are actively maintained, have a real free tier or transparent pricing, and solve a
-              problem better than the alternatives in their category. We remove tools that shut
-              down, get abandoned, or fall behind. Listings are not paid placements: nobody can buy
-              a spot in the directory or in our Editor&apos;s Picks.
+              We group tools by the job they help you do. Search results weigh the words in your request,
+              the capabilities listed for each tool and a small preference for featured tools.
+              Check the provider’s pricing and privacy terms before you pay or upload sensitive files.
+              <Link href="/disclosure"> Read our affiliate disclosure.</Link>
             </p>
           </section>
 

@@ -17,11 +17,11 @@ type Item = {
 
 const PAGES: Item[] = [
   { kind: "page", label: "All AI Tools", sub: "Directory", icon: "▦", href: "/tools", keywords: "tools directory all browse index" },
-  { kind: "page", label: "AI Workflows", sub: "Playbooks", icon: "◆", href: "/workflows", keywords: "workflow workflows playbook multi tool chain blog video podcast campaign pitch deck app" },
-  { kind: "page", label: "Best AI by Use Case", sub: "Sectors", icon: "◎", href: "/best-ai-for", keywords: "use case category best for writing coding" },
+  { kind: "page", label: "AI Workflows", sub: "Guides", icon: "◆", href: "/workflows", keywords: "workflow workflows playbook multi tool chain blog video podcast campaign pitch deck app" },
+  { kind: "page", label: "Best AI by Use Case", sub: "Categories", icon: "◎", href: "/best-ai-for", keywords: "use case category best for writing coding" },
   { kind: "page", label: "Comparisons", sub: "Versus", icon: "⇄", href: "/compare", keywords: "compare vs versus matchup" },
   { kind: "page", label: "Free AI Tools", sub: "No cost", icon: "✦", href: "/free", keywords: "free no cost zero" },
-  { kind: "page", label: "Recommend a Tool", sub: "Match engine", icon: "➤", href: "/recommend", keywords: "recommend match suggest find help" },
+  { kind: "page", label: "Recommend a Tool", sub: "Search by task", icon: "➤", href: "/recommend", keywords: "recommend match suggest find help" },
   { kind: "page", label: "Submit a Tool", sub: "Contribute", icon: "+", href: "/submit", keywords: "submit add contribute new tool" },
 ];
 

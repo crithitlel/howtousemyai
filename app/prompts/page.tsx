@@ -28,8 +28,7 @@ export default function PromptsIndex() {
 
         <h1 className="v2-pagetitle">Prompt Libraries</h1>
         <p className="v2-pageintro">
-          Curated, copy-paste prompts organized by job — not random lists. Each library is
-          built around what its tool actually does best. {totalPrompts} prompts and counting.
+          Browse {totalPrompts} examples by tool. Replace the bracketed details with your own and check the result before you use it.
         </p>
 
         <div className="v2-promptgrid">
@@ -39,7 +38,7 @@ export default function PromptsIndex() {
               <Link key={slug} href={`/prompts/${slug}`} className="v2-promptcard v2-panel">
                 <span className="v2-cell-id">{count} PROMPTS · {lib.sections.length} CATEGORIES</span>
                 <h2>{lib.title}</h2>
-                <p>{lib.intro.slice(0, 120)}…</p>
+                <p>{lib.intro}</p>
                 <span className="v2-trow-why"><i>▸</i> OPEN LIBRARY</span>
               </Link>
             );

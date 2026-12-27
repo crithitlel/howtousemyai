@@ -6,60 +6,254 @@ import Link from "next/link";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import { TOOLS as ALL_TOOLS, slugify, type Tool } from "@/lib/tools";
+import { searchTools, intentTags } from "@/lib/search";
 import { getToolUrl } from "@/lib/affiliates";
 
 // Step-by-step detail data for top tools
-const TOOL_DETAILS: Record<string, { bestFor: string; steps: [string, string, string] }> = {
-  "ChatGPT": { bestFor: "Blog posts, emails, cover letters, creative writing", steps: ["Go to chatgpt.com and create a free account.", "Type your request in plain English, be specific about tone and length.", "Refine by asking it to adjust, expand, or rewrite until you're happy."] },
-  "Claude": { bestFor: "Long documents, nuanced writing, research summaries", steps: ["Visit claude.ai and sign in with Google.", "Paste your outline or context and describe your tone and audience.", "Use follow-up messages to refine individual sections."] },
-  "Jasper": { bestFor: "Marketing copy, product descriptions, ad creatives", steps: ["Start a free trial at jasper.ai and pick a template.", "Fill in brand voice settings and topic keywords.", "Generate, review, and export content."] },
-  "Copy.ai": { bestFor: "Ad copy, email sequences, social media captions", steps: ["Create a free account at copy.ai.", "Choose a workflow (e.g. Blog Post Wizard).", "Enter your product/topic and generate multiple variants."] },
-  "Grammarly": { bestFor: "Emails, documents, professional writing, proofreading", steps: ["Install the Grammarly extension at grammarly.com.", "Write anywhere and see inline suggestions appear automatically.", "Accept fixes and use the tone detector to match your audience."] },
-  "Writesonic": { bestFor: "Bulk content, SEO articles, product descriptions", steps: ["Sign up at writesonic.com and choose a template.", "Enter your topic and target keywords.", "Generate, review, and export your content directly."] },
-  "Midjourney": { bestFor: "Concept art, illustrations, editorial imagery, brand visuals", steps: ["Join the Midjourney Discord at midjourney.com and subscribe.", "Type /imagine followed by your detailed prompt.", "Use U (upscale) and V (variation) buttons to refine."] },
-  "DALL-E 3": { bestFor: "Logos, diagrams, social media graphics, realistic scenes", steps: ["Open ChatGPT at chatgpt.com (free account works).", "Type 'Create an image of...' and describe your scene in detail.", "Download or ask ChatGPT to iterate with specific changes."] },
-  "Adobe Firefly": { bestFor: "Commercial-safe images, product photography, design assets", steps: ["Go to firefly.adobe.com and sign in with a free Adobe ID.", "Enter a prompt and adjust style and colour sliders.", "Open in Photoshop to edit further or download directly."] },
-  "Stable Diffusion": { bestFor: "Custom fine-tuned styles, high-volume generation", steps: ["Go to stability.ai/stable-image for hosted access.", "Write a detailed prompt and a negative prompt.", "Adjust steps and CFG scale to dial in your aesthetic."] },
-  "Leonardo.ai": { bestFor: "Game art, product design, consistent characters", steps: ["Create an account at leonardo.ai and choose a fine-tuned model.", "Write your prompt and set your image dimensions.", "Use Canvas to edit and refine specific areas of your image."] },
-  "GitHub Copilot": { bestFor: "Everyday coding, autocompletion, boilerplate generation", steps: ["Install the GitHub Copilot extension in VS Code.", "Start typing a comment describing what you want.", "Press Tab to accept or cycle through alternatives."] },
-  "Cursor": { bestFor: "Refactoring, multi-file edits, codebase Q&A", steps: ["Download Cursor at cursor.com and open your project.", "Press Cmd+K to edit inline, or Cmd+L to chat with your codebase.", "Use @ to reference specific files in your prompt."] },
-  "Replit AI": { bestFor: "Quick prototypes, learning to code, no-setup projects", steps: ["Go to replit.com and create a new Repl.", "Describe what you want to build to the AI assistant.", "Run and share your app instantly from the browser."] },
-  "Tabnine": { bestFor: "Teams, enterprise coding, privacy-conscious developers", steps: ["Install the Tabnine plugin in your IDE.", "It learns your codebase style automatically over time.", "Get suggestions as you type and accept them with Tab."] },
-  "Runway": { bestFor: "AI-generated video clips, visual effects, video editing", steps: ["Create an account at runwayml.com and open Gen-3 Alpha.", "Write a text prompt describing your scene and camera movement.", "Generate, download, and chain clips in Runway's timeline editor."] },
-  "Synthesia": { bestFor: "Training videos, product demos, multilingual content", steps: ["Sign up at synthesia.io and choose an AI avatar.", "Paste your script, the avatar lip-syncs it perfectly.", "Select a background, add slides, and click Generate."] },
-  "HeyGen": { bestFor: "Personalised sales videos, HR onboarding, social content", steps: ["Create a free account at heygen.com.", "Pick an avatar or record 2 min to clone yourself, then type your script.", "Hit Generate, video ready in minutes with auto-captions."] },
-  "Sora": { bestFor: "Cinematic clips, AI B-roll, creative storytelling", steps: ["Access openai.com/sora (ChatGPT Plus required).", "Describe your scene with camera movement, lighting, and style.", "Generate and download the clip or remix it with variations."] },
-  "Descript": { bestFor: "YouTube editing, podcast video, removing filler words", steps: ["Download Descript at descript.com and import your video.", "Edit the auto-generated transcript to cut and rearrange clips.", "Use Overdub to fix audio mistakes by typing new words."] },
-  "CapCut AI": { bestFor: "TikTok, YouTube Shorts, Reels, quick social edits", steps: ["Go to capcut.com, it's completely free.", "Import your footage and click Auto Captions for instant subtitles.", "Apply AI effects and transitions, then export in one click."] },
-  "Invideo AI": { bestFor: "YouTube explainer videos, news-style content", steps: ["Go to invideo.ai and describe your video topic.", "AI generates script, selects stock clips, and adds voiceover.", "Edit any scene in the browser and export in HD."] },
-  "Pika Labs": { bestFor: "Short cinematic clips, animating images, creative effects", steps: ["Go to pika.art and create a free account.", "Type a text prompt or upload an image to animate.", "Generate and download your clip or apply Pikaffects."] },
-  "Suno": { bestFor: "Original songs, jingles, background music with lyrics", steps: ["Go to suno.com and sign in with Google.", "Click Create and describe your song genre, mood, and theme.", "Generate two variations, pick your favourite, and download."] },
-  "Udio": { bestFor: "Instrumental tracks, genre-specific music, compositions", steps: ["Visit udio.com and create a free account.", "Enter a prompt including genre, instruments, and mood.", "Use Extend to make tracks longer or remix sections."] },
-  "Mubert": { bestFor: "Royalty-free background music, podcasts, YouTube videos", steps: ["Go to mubert.com/generate and select your use case.", "Set mood, genre, BPM, and duration.", "Generate, preview, and download with a royalty-free licence."] },
-  "Perplexity AI": { bestFor: "Fact-finding, literature reviews, competitive research", steps: ["Go to perplexity.ai, no account required.", "Ask your question; enable Focus: Academic for scholarly sources.", "Click citations to verify, then use Follow-up questions to go deeper."] },
-  "Elicit": { bestFor: "Academic reviews, evidence synthesis, systematic reviews", steps: ["Visit elicit.com and create a free account.", "Type your research question, Elicit surfaces the most relevant papers.", "Use extraction columns to pull key findings side-by-side."] },
-  "Consensus": { bestFor: "Medical claims, scientific evidence, academic research", steps: ["Go to consensus.app and ask your research question.", "Get answers extracted directly from peer-reviewed papers.", "Filter by study type and export citations."] },
-  "Otter.ai": { bestFor: "Meeting notes, interviews, lectures, transcription", steps: ["Go to otter.ai and connect your Google or Zoom calendar.", "Join any meeting, Otter auto-joins and transcribes live.", "Search highlights and share the AI summary after."] },
-  "Gamma": { bestFor: "Business presentations, pitch decks, quick visual reports", steps: ["Go to gamma.app and sign in for free.", "Paste your outline or type a topic and let Gamma generate the deck.", "Edit any slide with the AI-assisted editor inline."] },
-  "Beautiful.ai": { bestFor: "Corporate presentations, team decks, polished reports", steps: ["Sign up at beautiful.ai and choose a template.", "Add your content, Smart Slides adjust layouts automatically.", "Share a link or export as PDF/PPTX."] },
-  "Julius AI": { bestFor: "Data analysis, CSV exploration, automated charting", steps: ["Go to julius.ai and upload your CSV or Excel file.", "Ask your question in plain English, e.g. 'Show monthly revenue trends.'", "Julius generates and runs the code, displays charts and explains findings."] },
-  "Surfer SEO": { bestFor: "SEO-optimised blog posts, content briefs, SERP audits", steps: ["Sign up at surferseo.com and create a new Content Editor.", "Enter your target keyword, Surfer analyses the top 10 results.", "Write content following the score recommendations to optimise."] },
-  "AdCreative.ai": { bestFor: "Facebook ads, Google ads, display advertising", steps: ["Connect your brand at adcreative.ai and upload your logo and colors.", "Describe your product and target audience.", "Generate dozens of ad variants and download the best performers."] },
-  "Reclaim.ai": { bestFor: "Time management, scheduling, focus blocks", steps: ["Connect your Google Calendar at reclaim.ai.", "Add your tasks and habits with time estimates.", "Reclaim auto-schedules them around your existing meetings."] },
-  "Motion": { bestFor: "Task management, daily planning, deadline tracking", steps: ["Sign up at usemotion.com and add your tasks and deadlines.", "Motion builds your optimal daily schedule automatically.", "Incomplete tasks are rescheduled to tomorrow automatically."] },
-  "Intercom AI": { bestFor: "Automated customer support, help centre Q&A, ticket deflection", steps: ["Set up Intercom at intercom.com and connect your help centre.", "Enable Fin in Inbox settings, it auto-responds to conversations.", "Review resolutions in the dashboard and add missing answers."] },
-  "Tidio": { bestFor: "E-commerce support, lead capture, small business chat", steps: ["Install Tidio at tidio.com by pasting a snippet on your site.", "Enable Lyro AI and connect your FAQ, it learns common questions.", "Set escalation rules so complex queries route to live agents."] },
+const TOOL_DETAILS: Record<string,{bestFor:string;steps:string[]}> = {
+  "ChatGPT": {
+    "bestFor": "Blog posts and long-form articles, Email drafting and proofreading, Brainstorming and ideation",
+    "steps": [
+      "Open chatgpt.com. Remove confidential information from your notes.",
+      "Paste the notes and ask for a handoff with a named owner and deadline for each task.",
+      "Check every owner and date. Ask it to mark missing details as unknown."
+    ]
+  },
+  "Claude": {
+    "bestFor": "Long documents and reports, Nuanced, careful writing, Complex reasoning tasks",
+    "steps": [
+      "Visit claude.ai and sign in with Google or email.",
+      "Paste your outline or context and describe your tone and audience.",
+      "Use follow-up messages to refine individual sections."
+    ]
+  },
+  "Jasper": {
+    "bestFor": "Marketing copy and ads, Product descriptions at scale, Content briefs and SEO articles",
+    "steps": [
+      "Sign in at jasper.ai and set up your brand voice.",
+      "Choose a template, Blog Post, Ad Copy, Product Description, etc.",
+      "Generate, review, and export content directly to your CMS."
+    ]
+  },
+  "Copy.ai": {
+    "bestFor": "Ad copy for Facebook and Google, Email nurture sequences, Social media captions",
+    "steps": [
+      "Sign in at copy.ai.",
+      "Choose a workflow, Blog Post Wizard, Ad Copy, Email Sequence, etc.",
+      "Enter your product or topic and generate multiple variants to choose from."
+    ]
+  },
+  "Grammarly": {
+    "bestFor": "Emails and professional documents, Grammar and spelling fixes, Tone adjustment for different audiences",
+    "steps": [
+      "Open a draft in a supported editor and select the audience.",
+      "Review each proposed change beside the original sentence.",
+      "Read the revised version aloud. Restore any wording that changes the meaning."
+    ]
+  },
+  "Writesonic": {
+    "bestFor": "AI search visibility, Source audits, Content planning",
+    "steps": [
+      "Choose a product and three questions a buyer might ask.",
+      "Review the sources cited for those questions.",
+      "Correct outdated facts on your own pages and check again later."
+    ]
+  },
+  "Hemingway Editor": {
+    "bestFor": "Simplifying dense writing, Improving readability scores, Removing filler words and passive voice",
+    "steps": [
+      "Go to hemingwayapp.com, no account needed.",
+      "Paste your text and review the color-coded highlights.",
+      "Fix red (very hard) and yellow (hard) sentences, then check the readability grade."
+    ]
+  },
+  "Wordtune": {
+    "bestFor": "Rewriting awkward sentences, Adjusting formality level, Non-native English improvement",
+    "steps": [
+      "Install the Wordtune extension at wordtune.com.",
+      "Highlight any sentence in your document or email.",
+      "Choose from suggested rewrites, casual, formal, shorter, or longer."
+    ]
+  },
+  "Midjourney": {
+    "bestFor": "Concept art and illustrations, Editorial and marketing visuals, Brand imagery and mood boards",
+    "steps": [
+      "Open the Create page on midjourney.com and check your plan.",
+      "Write a short description of the subject, setting and light. Put parameters such as --ar 3:2 at the end.",
+      "Compare the variations at thumbnail size before refining one image."
+    ]
+  },
+  "ChatGPT Images": {
+    "bestFor": "Product mockups, Editorial illustrations, Image edits",
+    "steps": [
+      "Open ChatGPT and describe the intended format and audience.",
+      "Specify the subject, lighting and where to leave space for text.",
+      "Request one change at a time and inspect small details at full size."
+    ]
+  },
+  "Stable Diffusion": {
+    "bestFor": "Local image workflows, Controlled comparisons with a fixed seed, Iterative image editing",
+    "steps": [
+      "Choose a model and interface that fit your hardware and license requirements.",
+      "Describe the subject and lighting, then generate a small test image.",
+      "Record the seed and settings. Change one setting at a time to compare the result."
+    ]
+  },
+  "Clipdrop": {
+    "bestFor": "Image background removal and replacement, Photo relighting and enhancement, Image upscaling",
+    "steps": [
+      "Go to clipdrop.co and choose the tool you need.",
+      "Upload your image and let the AI process it automatically.",
+      "Download the result or chain multiple tools together."
+    ]
+  },
+  "Cursor": {
+    "bestFor": "Codebase-wide refactoring, Multi-file edits, Understanding unfamiliar codebases",
+    "steps": [
+      "Download Cursor at cursor.sh, it imports your VS Code settings automatically.",
+      "Press Cmd+K to edit inline, or Cmd+L to open the chat panel.",
+      "Use @ to reference specific files, folders, or docs in your prompt."
+    ]
+  },
+  "Kiro": {
+    "bestFor": "Feature specs, Planning changes, Writing tests",
+    "steps": [
+      "Open a project you control in Kiro.",
+      "Describe one feature and the behavior that must stay unchanged.",
+      "Review the proposed tasks, implement one and run its acceptance test."
+    ]
+  },
+  "Notion AI": {
+    "bestFor": "Summarizing meeting notes, Drafting documents in Notion, Action item extraction",
+    "steps": [
+      "Open a meeting page you have permission to share.",
+      "Ask for a list of decisions, owners and due dates, with missing values flagged.",
+      "Verify each task against the notes before assigning it."
+    ]
+  },
+  "Jacquard": {
+    "bestFor": "Subject lines, Messaging tests, Brand consistency",
+    "steps": [
+      "Choose one campaign and a success metric.",
+      "Provide approved product facts and wording constraints.",
+      "Test one copy change against your existing version."
+    ]
+  },
+  "Akkio": {
+    "bestFor": "Predictive analytics without coding, Lead scoring models, Churn prediction",
+    "steps": [
+      "Use a de-identified campaign report.",
+      "Choose a shared metric and date range for both segments.",
+      "Reconcile totals against the original export."
+    ]
+  },
+  "Juicebox": {
+    "bestFor": "Candidate sourcing, Shortlist review, Recruiter outreach",
+    "steps": [
+      "Write the skills required for the role.",
+      "Check a small sample of results against those criteria.",
+      "Verify qualifications and review each message before sending."
+    ]
+  },
+  "Rytr": {
+    "bestFor": "Contact notes, Follow-up planning, Meeting reminders",
+    "steps": [
+      "Add a test contact and a short note.",
+      "Set a reminder tied to the next agreed step.",
+      "Review the note and confirm the timing before sending a message."
+    ]
+  },
+  "Longshot AI": {
+    "bestFor": "Factually accurate blog posts, Research-backed articles, SEO long-form content",
+    "steps": [
+      "Create an account at longshot.ai.",
+      "Enter your topic and let FactGPT pull in real-time research sources.",
+      "Generate the full article and verify citations before publishing."
+    ]
+  },
+  "Nano Banana": {
+    "bestFor": "Scene variations, Product backgrounds, Illustration",
+    "steps": [
+      "Choose image creation in Gemini if available.",
+      "Describe the scene and any features that must stay unchanged.",
+      "Compare the result with the source before exporting."
+    ]
+  },
+  "Devin Desktop": {
+    "bestFor": "Refactoring, Test coverage, Code navigation",
+    "steps": [
+      "Open the project in Devin Desktop.",
+      "Ask the agent to identify where a feature is implemented and propose one small edit.",
+      "Run the relevant tests and inspect each changed file."
+    ]
+  },
+  "Bolt.new": {
+    "bestFor": "Full-stack app prototyping, No-setup browser development, Rapid MVP creation",
+    "steps": [
+      "Go to bolt.new — no account needed to start.",
+      "Describe the app you want to build in plain English.",
+      "Bolt generates and runs the code live; iterate by chatting with it."
+    ]
+  },
+  "Google Flow": {
+    "bestFor": "Write a shot list, Test a camera move, Review continuity",
+    "steps": [
+      "Open Flow and check which video options are available in your account.",
+      "Describe the opening frame, the action and where the shot ends.",
+      "Watch the clip twice, once for subject motion and once for unwanted camera movement."
+    ]
+  },
+  "Kling AI": {
+    "bestFor": "Realistic AI video generation, Image-to-video animation, Long AI video clips",
+    "steps": [
+      "Create an account at klingai.com.",
+      "Choose Text to Video or Image to Video and enter your prompt.",
+      "Select duration and quality settings, then generate and download."
+    ]
+  },
+  "Gemini": {
+    "bestFor": "Research with Google Search grounding, Google Workspace integration, Long document analysis",
+    "steps": [
+      "Open Gemini and add material you are allowed to share.",
+      "Ask which details differ between the screenshot and the brief.",
+      "Check the differences against the source before acting."
+    ]
+  },
+  "Askli": {
+    "bestFor": "Website support, Product FAQs, Customer onboarding",
+    "steps": [
+      "Start with public help articles.",
+      "Test several common questions and one that the articles do not cover.",
+      "Verify each answer and the fallback before publishing."
+    ]
+  },
+  "HiBob FP&A": {
+    "bestFor": "Budget review, Forecasts, Variance analysis",
+    "steps": [
+      "Set up a sample period.",
+      "Map the same accounts in the budget and actuals.",
+      "Reconcile totals before interpreting any differences."
+    ]
+  },
+  "Gemini Notebook": {
+    "bestFor": "Study guides, Source comparison, Reading notes",
+    "steps": [
+      "Create a notebook and add sources you have permission to use.",
+      "Ask which claims appear in both sources and which appear in only one.",
+      "Open the citations and check the original wording."
+    ]
+  }
 };
 
 // Normalize lib/tools.ts category names to engine category keys
 function normCat(cat: string): string {
   const map: Record<string, string> = {
-    "Writing": "writing", "Images": "image", "Design": "image",
+    "Writing": "writing", "Image Generation": "image", "Images": "image", "Design": "image",
     "Coding": "coding", "Video": "video", "Music": "music",
     "Research": "research", "Productivity": "productivity",
     "Marketing": "seo", "Analytics": "data",
     "Presentations": "presentations", "Support": "support",
-    "HR": "hr", "Finance": "finance",
+    "HR": "hr", "HR & Recruiting": "hr", "Customer Support": "support", "Finance": "finance",
   };
   return map[cat] ?? cat.toLowerCase();
 }
@@ -124,8 +318,11 @@ const CATEGORY_KEYWORDS: Array<{ keywords: string[]; categories: string[]; weigh
 ];
 
 function getRecommendations(query: string): Tool[] {
+  // Respect capability filters instead of filling remaining slots with unrelated tools.
+  if (intentTags(query).includes("image-editing")) return searchTools(query, 8);
   const lower = normalize(query);
-  const tokens = tokenize(query);
+  const tokens = tokenize(query).filter(t => t.length > 2 || t === "cv");
+  const scores = new Map(searchTools(query, ALL_TOOLS.length).map(t => [t.name, t.score]));
   const categoryScores: Record<string, number> = {};
 
   function addScore(cats: string[], amount: number) {
@@ -134,7 +331,7 @@ function getRecommendations(query: string): Tool[] {
 
   for (const rule of INTENT_MAP) {
     for (const phrase of rule.phrases) {
-      if (lower.includes(phrase)) addScore(rule.categories, rule.weight);
+      if ((" "+lower+" ").includes(" "+normalize(phrase)+" ")) addScore(rule.categories, rule.weight);
     }
   }
 
@@ -154,41 +351,23 @@ function getRecommendations(query: string): Tool[] {
     const toolText = normalize(`${tool.name} ${tool.description}`);
     const toolTokens = tokenize(`${tool.name} ${tool.description}`);
 
-    let directBonus = 0;
-    if (toolText.includes(lower)) directBonus += 5;
+    let directBonus = (scores.get(tool.name) ?? 0) * .32;
+    if (lower.length >= 3 && toolText.includes(lower)) directBonus += 5;
 
     const overlapCount = tokens.filter((t) =>
-      t.length > 2 && toolTokens.some((tt) => tt === t || tt.startsWith(t) || t.startsWith(tt))
+      t.length > 2 && toolTokens.some((tt) => tt.length > 2 && (tt === t || tt.startsWith(t) || t.startsWith(tt)))
     ).length;
     directBonus += overlapCount * 0.5;
 
     // Boost featured tools slightly
-    if (tool.isFeatured) directBonus += 0.5;
+    if (tool.isFeatured && (catScore > 0 || directBonus > 0)) directBonus += 0.5;
 
     return { tool, score: catScore + directBonus };
   });
 
   toolScores.sort((a, b) => b.score - a.score);
 
-  const hasAnyScore = toolScores.some((ts) => ts.score > 0);
-  if (!hasAnyScore) {
-    return ALL_TOOLS.filter((t) => t.category === "Writing" || t.category === "Research").slice(0, 8);
-  }
-
-  const results = toolScores.filter((ts) => ts.score > 0).slice(0, 8).map((ts) => ts.tool);
-
-  if (results.length < 4) {
-    const seen = new Set(results.map((t) => t.name));
-    for (const tool of ALL_TOOLS) {
-      if (tool.category === "Writing" && !seen.has(tool.name)) {
-        results.push(tool);
-        seen.add(tool.name);
-        if (results.length >= 8) break;
-      }
-    }
-  }
-
-  return results.slice(0, 8);
+  return toolScores.filter(entry => entry.score > 0).slice(0, 8).map(entry => entry.tool);
 }
 
 function RecommendResults() {
@@ -205,75 +384,54 @@ function RecommendResults() {
         <div className="v2-pagehead">
           <div className="v2-crumb">
             <Link href="/">HOME</Link>
-            <i>//</i>
+            <i>{"//"}</i>
             <span className="v2-crumb-cur">MATCH</span>
           </div>
-          <h1 className="v2-pagetitle">MATCH<span className="v2-tred">.</span>ENGINE</h1>
-          <p className="v2-pagelead">
-            Decoded request: <b>&ldquo;{query}&rdquo;</b>
-          </p>
-          <div className="v2-readbar">
-            <span className="flex items-center gap-2"><i className="v2-dot v2-dot-ok" /> RANKED RESULTS</span>
-            <span className="v2-readbar-sep" />
-            <span><b>{tools.length}</b> <span className="v2-readbar-dim">MATCHES</span></span>
-          </div>
+          <h1 className="v2-pagetitle">{query ? "Your matches" : "Find an AI tool"}</h1>
+          <form className="match-search" action="/recommend" role="search">
+            <input name="q" type="search" aria-label="Describe your task" placeholder="What do you want to do?" defaultValue={query} required />
+            <button>Search</button>
+          </form>
+          <p className="match-status">{tools.length ? `${tools.length} matches for “${query}”` : query ? "No matches yet. Try a broader task or browse all tools." : "Try a task like “edit a photo” or “build an app”."}</p>
         </div>
 
-        <div className="v2-stack">
+        <div className="v2-stack matches">
           {tools.map((tool, i) => {
-            const details = TOOL_DETAILS[tool.name] ?? {
-              bestFor: tool.description.replace(/\.$/, "").toLowerCase(),
-              steps: [
-                `Go to ${tool.domain} and create a free account.`,
-                `Start with a simple task to learn how ${tool.name} works.`,
-                `Explore the settings and upgrade only if you hit the free plan limits.`,
-              ] as [string, string, string],
-            };
+            const details = TOOL_DETAILS[tool.name];
             const toolSlug = slugify(tool.name);
             const pillClass = `v2-pill v2-pill-${tool.pricing.toLowerCase()}`;
             return (
-              <a key={tool.name} href={`/tools/${toolSlug}`} className="v2-panel v2-trow">
+              <article key={tool.name} className="v2-panel v2-trow">
                 <i className="v2-cb v2-cb-tl" /><i className="v2-cb v2-cb-tr" /><i className="v2-cb v2-cb-bl" /><i className="v2-cb v2-cb-br" />
                 <span className="v2-trow-rank">{String(i + 1).padStart(2, "0")}</span>
                 <div className="v2-trow-body">
                   <div className="v2-trow-head">
-                    <span className="v2-trow-name">{tool.name}</span>
+                    <Link className="v2-trow-name" href={`/tools/${toolSlug}`}>{tool.name}</Link>
                     {i === 0 && <span className="v2-toppick">TOP PICK</span>}
                     <span className={pillClass}>{tool.pricing}</span>
                     {tool.isNew && <span className="v2-pill v2-pill-paid">NEW</span>}
                   </div>
                   <p className="v2-trow-desc">{tool.description}</p>
-                  <p className="v2-trow-desc"><span className="v2-strong">Best for:</span> {details.bestFor}</p>
-
-                  <div className="v2-steps">
-                    <p className="v2-steps-h">How to get started</p>
-                    {details.steps.map((step, si) => (
-                      <div key={si} className="v2-step">
-                        <span className="v2-step-n">{si + 1}</span>
-                        <p>{step}</p>
-                      </div>
-                    ))}
+                  {details && <details className="match-guide">
+                    <summary>How to get started</summary>
+                    <p>{details.bestFor}</p>
+                    <ol>{details.steps.map(step => <li key={step}>{step}</li>)}</ol>
+                  </details>}
+                  <div className="match-links">
+                    <Link href={`/tools/${toolSlug}`}>View guide →</Link>
+                    <a href={getToolUrl(tool.name, tool.url)} target="_blank" rel="noopener noreferrer">Visit {tool.name} ↗︎</a>
                   </div>
-
-                  <span
-                    role="button"
-                    onClick={(e) => { e.preventDefault(); window.open(getToolUrl(tool.name, tool.url), "_blank", "noopener,noreferrer"); }}
-                    className="v2-trow-why"
-                    style={{ cursor: "pointer", marginTop: 14 }}
-                  >
-                    OPEN {tool.name.toUpperCase()} ▸
-                  </span>
                 </div>
-              </a>
+              </article>
             );
           })}
         </div>
 
         <div className="v2-ctapanel v2-panel">
           <i className="v2-cb v2-cb-tl" /><i className="v2-cb v2-cb-tr" /><i className="v2-cb v2-cb-bl" /><i className="v2-cb v2-cb-br" />
-          <p>Not seeing the right match?</p>
-          <button onClick={() => router.push("/")} className="v2-ctabtn" style={{ border: 0, cursor: "pointer" }}>
-            ◂ RUN A NEW QUERY
+          <p>Explore the full directory</p>
+          <button onClick={() => router.push("/tools")} className="v2-ctabtn" style={{ border: 0, cursor: "pointer" }}>
+            Browse all tools
           </button>
         </div>
       </main>

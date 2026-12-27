@@ -21,7 +21,7 @@ export default function TermsPage() {
             <i>//</i>
             <span className="v2-crumb-cur">TERMS</span>
           </div>
-          <h1 className="v2-pagetitle">TERMS<span className="v2-tred">.</span>OF SERVICE</h1>
+          <h1 className="v2-pagetitle">Terms of service</h1>
           <p className="v2-pagelead">Last updated: May 2026 — the rules of engagement for using this directory.</p>
         </div>
 

@@ -72,17 +72,9 @@ export default function ToolsIndexPage() {
             <i>//</i>
             <span className="v2-crumb-cur">TOOLS</span>
           </div>
-          <h1 className="v2-pagetitle">ALL<span className="v2-tred">.</span>TOOLS</h1>
-          <p className="v2-pagelead">
-            <b>{TOOLS.length}</b> instruments indexed across <b>{categories.length}</b> sectors. Open any node for a full guide, pricing, and deployment steps.
-          </p>
-          <div className="v2-readbar">
-            <span className="flex items-center gap-2"><i className="v2-dot v2-dot-ok" /> LIVE INDEX</span>
-            <span className="v2-readbar-sep" />
-            <span><b>{TOOLS.length}</b> <span className="v2-readbar-dim">NODES</span></span>
-            <span className="v2-readbar-sep" />
-            <span><b>{categories.length}</b> <span className="v2-readbar-dim">SECTORS</span></span>
-          </div>
+          <h1 className="v2-pagetitle">AI tool directory</h1>
+          <p className="v2-pagelead">Choose from <b>{TOOLS.length} tools</b>. Star your favorites or select ⇄ to compare up to three side by side.</p>
+          
         </div>
 
         {/* Interactive filter / sort browser */}

@@ -65,15 +65,9 @@ export default function BestAIForIndexPage() {
             <i>//</i>
             <span className="v2-crumb-cur">USE CASES</span>
           </div>
-          <h1 className="v2-pagetitle">SECTOR<span className="v2-tred">.</span>MANIFEST</h1>
-          <p className="v2-pagelead">
-            Curated lists of the top AI tools for every objective — each sector pairs the best free and paid options with step-by-step guides.
-          </p>
-          <div className="v2-readbar">
-            <span className="flex items-center gap-2"><i className="v2-dot v2-dot-ok" /> USE-CASE INDEX</span>
-            <span className="v2-readbar-sep" />
-            <span><b>{CATEGORIES.length}</b> <span className="v2-readbar-dim">SECTORS</span></span>
-          </div>
+          <h1 className="v2-pagetitle">Find tools by task</h1>
+          <p className="v2-pagelead">Choose a goal to see recommended tools, free options and step-by-step instructions.</p>
+          
         </div>
 
         <div className="v2-grid">

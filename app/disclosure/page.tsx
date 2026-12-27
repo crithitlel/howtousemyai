@@ -20,7 +20,7 @@ export default function DisclosurePage() {
             <i>//</i>
             <span className="v2-crumb-cur">DISCLOSURE</span>
           </div>
-          <h1 className="v2-pagetitle">AFFILIATE<span className="v2-tred">.</span>DISCLOSURE</h1>
+          <h1 className="v2-pagetitle">Affiliate disclosure</h1>
           <p className="v2-pagelead">Last updated: June 2026 — how affiliate links work and what they never change.</p>
         </div>
 

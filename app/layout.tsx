@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Inter, Space_Grotesk, Chakra_Petch } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+import "./components/v3/orbit.css";
+import "./components/v3/interior.css";
 import CommandPaletteLauncher from "./components/CommandPaletteLauncher";
 import CompareTray from "./components/CompareTray";
 import SystemBackdrop from "./components/SystemBackdrop";

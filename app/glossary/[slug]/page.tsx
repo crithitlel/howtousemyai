@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
 import { GLOSSARY, GLOSSARY_SLUGS, glossaryBySlug } from "@/lib/glossary";
-import { slugify } from "@/lib/tools";
+import { TOOLS, slugify } from "@/lib/tools";
 
 export function generateStaticParams() {
   return GLOSSARY_SLUGS.map((slug) => ({ slug }));
@@ -28,6 +28,7 @@ export default async function GlossaryTermPage({ params }: { params: Promise<{ s
   const g = glossaryBySlug(slug);
   if (!g) notFound();
 
+  const toolNames = new Set(TOOLS.map(tool => slugify(tool.name)));
   const related = GLOSSARY.filter((t) => g.relatedTerms.includes(t.slug));
 
   const schema = {
@@ -74,7 +75,9 @@ export default async function GlossaryTermPage({ params }: { params: Promise<{ s
             <h2 className="dossier-h"><span className="dossier-h-no">◆</span> Tools That Use This</h2>
             <div className="dossier-tags">
               {g.relatedTools.map((name) => (
-                <Link key={name} href={`/tools/${slugify(name)}`} className="dossier-tagchip">{name}</Link>
+                toolNames.has(slugify(name))
+                  ? <Link key={name} href={`/tools/${slugify(name)}`} className="dossier-tagchip">{name}</Link>
+                  : <span key={name} className="dossier-tagchip">{name}</span>
               ))}
             </div>
           </div>

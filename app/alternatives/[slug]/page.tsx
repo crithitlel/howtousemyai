@@ -1,3 +1,4 @@
+import FaviconImg from "../../components/FaviconImg";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -35,8 +36,8 @@ function outboundUrl(toolName: string, directUrl: string, campaign: string): str
 }
 
 function whyLabel(alt: Tool, target: Tool, index: number): string {
-  if (index === 0) return `Top ${target.name} alternative`;
-  if (alt.pricing === "Free") return "Completely free option";
+  if (index === 0) return alt.category;
+  if (alt.pricing === "Free") return "Free option";
   if (alt.pricing === "Freemium" && target.pricing === "Paid") return `Free plan — unlike ${target.name}`;
   if (alt.pricing === "Freemium") return "Free plan available";
   return "Premium alternative";
@@ -55,7 +56,7 @@ export async function generateMetadata({
   const tool = findTool(slug);
   if (!tool) return {};
   const alts = alternativesFor(tool);
-  const title = `${alts.length} Best ${tool.name} Alternatives in 2026 (Free & Paid)`;
+  const title = `${alts.length} Best ${tool.name} Alternatives (Free & Paid)`;
   const description = `Looking for a ${tool.name} alternative? Compare the ${alts.length} best AI tools like ${tool.name} — ${alts.slice(0, 3).map((t) => t.name).join(", ")} and more, with pricing and use cases.`;
   return {
     title: `${title} | HowToUseMyAI`,
@@ -90,7 +91,7 @@ export default async function AlternativesPage({
     })),
   };
 
-  const faqSchema = {
+  const faqSchema = alts.length===0 ? null : {
     "@context": "https://schema.org",
     "@type": "FAQPage",
     mainEntity: [
@@ -99,7 +100,7 @@ export default async function AlternativesPage({
         name: `What is the best alternative to ${tool.name}?`,
         acceptedAnswer: {
           "@type": "Answer",
-          text: `${alts[0].name} is the strongest ${tool.name} alternative for most people — ${alts[0].description} ${alts[1] ? `${alts[1].name} is another excellent choice.` : ""}`,
+          text: `${alts[0].name} is one option in the same category as ${tool.name}. ${alts[0].description} ${alts[1] ? `${alts[1].name} is also worth comparing.` : ""}`,
         },
       },
       {
@@ -141,13 +142,12 @@ export default async function AlternativesPage({
             <i>//</i>
             <span className="v2-crumb-cur">ALTERNATIVES</span>
           </div>
-          <h1 className="v2-pagetitle">Best {tool.name} Alternatives in 2026</h1>
+          <h1 className="v2-pagetitle">Alternatives to {tool.name}</h1>
           <p className="v2-pagelead">
-            {tool.name} ({tool.pricing.toLowerCase()}) is a strong {tool.category.toLowerCase()} tool — but it is not the only option.
-            Here are the {alts.length} best AI tools like {tool.name}, ranked, with pricing and the exact use case where each one wins.
+            Compare {alts.length} other {tool.category.toLowerCase()} tools. Check the features and plan limits that matter to your work.
           </p>
           <div className="v2-readbar">
-            <span className="flex items-center gap-2"><i className="v2-dot v2-dot-ok" /> RANKED SHORTLIST</span>
+            <span className="flex items-center gap-2"><i className="v2-dot v2-dot-ok" /> SHORTLIST</span>
             <span className="v2-readbar-sep" />
             <span><b>{alts.length}</b> <span className="v2-readbar-dim">ALTERNATIVES</span></span>
             <span className="v2-readbar-sep" />
@@ -163,16 +163,13 @@ export default async function AlternativesPage({
               <div key={alt.name} className="v2-panel v2-trow">
                 <i className="v2-cb v2-cb-tl" /><i className="v2-cb v2-cb-tr" /><i className="v2-cb v2-cb-bl" /><i className="v2-cb v2-cb-br" />
                 <span className="v2-trow-rank">{String(i + 1).padStart(2, "0")}</span>
-                <span className="v2-mark" style={{ width: 40, height: 40, flexShrink: 0 }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`https://www.google.com/s2/favicons?domain=${alt.domain}&sz=64`} alt={alt.name} width={23} height={23} loading="lazy" />
-                </span>
+                <FaviconImg domain={alt.domain} alt={alt.name} size={28} />
                 <div className="v2-trow-body">
                   <div className="v2-trow-head">
                     <Link href={`/tools/${altSlug}`} className="v2-trow-name" style={{ textDecoration: "none" }}>
                       {alt.name}
                     </Link>
-                    {i === 0 && <span className="v2-toppick">TOP PICK</span>}
+
                     <span className={`v2-pill v2-pill-${alt.pricing.toLowerCase()}`}>{alt.pricing}</span>
                   </div>
                   <p className="v2-trow-desc">{alt.description}</p>

@@ -5,11 +5,11 @@ import BrandMark from "../components/BrandMark";
 import { TOOLS, slugify } from "@/lib/tools";
 
 export const metadata = {
-  title: "Best Free AI Tools (2026) — HowToUseMyAI",
-  description: "Hand-picked free AI tools you can use right now with no credit card required.",
+  title: "AI tools with free options — HowToUseMyAI",
+  description: "Explore free options and check current usage limits with each provider.",
   openGraph: {
-    title: "Best Free AI Tools (2026) — HowToUseMyAI",
-    description: "Hand-picked free AI tools you can use right now with no credit card required.",
+    title: "AI tools with free options — HowToUseMyAI",
+    description: "Explore free options and check current usage limits with each provider.",
   },
 };
 
@@ -39,17 +39,9 @@ export default function FreeToolsPage() {
             <i>//</i>
             <span className="v2-crumb-cur">FREE</span>
           </div>
-          <h1 className="v2-pagetitle">FREE<span className="v2-tred">.</span>ACCESS</h1>
-          <p className="v2-pagelead">
-            <b>{freeTools.length}</b> instruments with genuinely free plans — no trial, no card, no catch.
-          </p>
-          <div className="v2-readbar">
-            <span className="flex items-center gap-2"><i className="v2-dot v2-dot-ok" /> FREE INDEX</span>
-            <span className="v2-readbar-sep" />
-            <span><b>{freeTools.length}</b> <span className="v2-readbar-dim">NODES</span></span>
-            <span className="v2-readbar-sep" />
-            <span><b>{Object.keys(byCategory).length}</b> <span className="v2-readbar-dim">SECTORS</span></span>
-          </div>
+          <h1 className="v2-pagetitle">Free AI tools</h1>
+          <p className="v2-pagelead">Explore {freeTools.length} free options. Check account requirements and limits before you start.</p>
+          
         </div>
 
         <div className="space-y-12">
@@ -59,7 +51,7 @@ export default function FreeToolsPage() {
                 <span className="v2-catbar-ico">{CATEGORY_ICONS[category] ?? "🤖"}</span>
                 <h2 className="v2-catbar-name">{category}</h2>
                 <span className="v2-catbar-rule" />
-                <span className="v2-catbar-count">{String(tools.length).padStart(2, "0")} UNITS</span>
+                <span className="v2-catbar-count">{String(tools.length).padStart(2, "0")} TOOLS</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {tools.map((tool) => (

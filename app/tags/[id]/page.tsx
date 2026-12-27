@@ -1,3 +1,4 @@
+import FaviconImg from "../../components/FaviconImg";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import SiteHeader from "../../components/SiteHeader";
@@ -21,8 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const label = tagLabel(id);
   const tools = toolsByTag(id);
   if (tools.length === 0) return { title: "Not Found" };
-  const year = new Date().getFullYear();
-  const title = `Best AI Tools for ${label} (${year}) — HowToUseMyAI`;
+  const title = `Best AI Tools for ${label} — HowToUseMyAI`;
   const description = `${tools.length} AI tools for ${label.toLowerCase()}, each with a plain-English guide on exactly how to use it. Compare free and paid options.`;
   return {
     title,
@@ -86,10 +86,7 @@ export default async function TagPage({ params }: { params: Promise<{ id: string
             <Link key={tool.name} href={`/tools/${slugify(tool.name)}`} className="v2-panel v2-trow">
               <i className="v2-cb v2-cb-tl" /><i className="v2-cb v2-cb-tr" /><i className="v2-cb v2-cb-bl" /><i className="v2-cb v2-cb-br" />
               <span className="v2-trow-rank">{String(i + 1).padStart(2, "0")}</span>
-              <span className="v2-mark" style={{ width: 40, height: 40, flexShrink: 0 }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`https://www.google.com/s2/favicons?domain=${tool.domain}&sz=64`} alt={tool.name} width={23} height={23} loading="lazy" />
-              </span>
+              <FaviconImg domain={tool.domain} alt={tool.name} size={28} />
               <div className="v2-trow-body">
                 <div className="v2-trow-head">
                   <span className="v2-trow-name">{tool.name}</span>

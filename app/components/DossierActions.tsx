@@ -16,7 +16,7 @@ export default function DossierActions({ name }: { name: string }) {
         onClick={() => togglePin(name)}
       >
         <span className="dossier-act-ico">{pinned ? "★" : "☆"}</span>
-        {pinned ? "PINNED" : "PIN NODE"}
+        {pinned ? "PINNED" : "PIN TOOL"}
       </button>
       <button
         type="button"

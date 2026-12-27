@@ -23,10 +23,11 @@ export function ToolProfile({ slug }: { slug: string }) {
 
   if (!tool && basicTool) {
     return (
-      <div className="min-h-screen">
+      <div className="min-h-screen profile-page">
+        <SiteHeader active="/tools" />
         <div className="px-6 pt-6 pb-2 max-w-3xl mx-auto">
-          <Link href="/" className="back-link">
-            ‹ Return.To.Index
+          <Link href="/tools" className="back-link">
+            ‹ All tools
           </Link>
         </div>
         <div className="max-w-3xl mx-auto px-6 py-10">
@@ -51,7 +52,9 @@ export function ToolProfile({ slug }: { slug: string }) {
           >
             Visit {basicTool.name}
           </a>
+          <DossierActions name={basicTool.name} />
         </div>
+        <SiteFooter />
       </div>
     );
   }
@@ -128,7 +131,7 @@ export function ToolProfile({ slug }: { slug: string }) {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen profile-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <SiteHeader active="/tools" />
       {/* Breadcrumb */}
@@ -149,8 +152,8 @@ export function ToolProfile({ slug }: { slug: string }) {
           <i className="v2-cb v2-cb-bl v2-hero-cb" /><i className="v2-cb v2-cb-br v2-hero-cb" />
 
           <div className="flex items-center gap-2 mb-5">
-            <span className="dossier-tag">Node Dossier</span>
-            <span className="dossier-tag dossier-tag-id">ID · {slugify(tool.name).slice(0, 10)}</span>
+            <span className="dossier-tag">Tool profile</span>
+            <span className="dossier-tag dossier-tag-id">{tool.category}</span>
           </div>
 
           <div className="flex items-center gap-4 mb-6">
@@ -173,7 +176,7 @@ export function ToolProfile({ slug }: { slug: string }) {
 
           {/* Spec table — every field is sourced from real tool data, no auto-generated signals */}
           <div className="dossier-spec">
-            <div className="dossier-srow"><span className="k">Designation</span><span className="v">{tool.name}</span></div>
+            <div className="dossier-srow"><span className="k">Name</span><span className="v">{tool.name}</span></div>
             <div className="dossier-srow"><span className="k">Primary use</span><span className="v">{tool.category}</span></div>
             <div className="dossier-srow"><span className="k">Pricing</span><span className="v">{pricing.label}</span></div>
             <div className="dossier-srow"><span className="k">Website</span><span className="v">{tool.domain}</span></div>
@@ -202,7 +205,7 @@ export function ToolProfile({ slug }: { slug: string }) {
 
         {/* 01 Brief */}
         <div className="mb-9">
-          <h2 className="dossier-h"><span className="dossier-h-no">01</span> Brief // Summary</h2>
+          <h2 className="dossier-h"><span className="dossier-h-no">01</span> Overview</h2>
           <p className="text-base text-[#e9eef8] leading-relaxed">
             {tool.fullDescription}
           </p>
@@ -210,7 +213,7 @@ export function ToolProfile({ slug }: { slug: string }) {
 
         {/* 02 Optimal deployment */}
         <div className="mb-9">
-          <h2 className="dossier-h"><span className="dossier-h-no">02</span> Optimal Deployment</h2>
+          <h2 className="dossier-h"><span className="dossier-h-no">02</span> How to use it</h2>
           <ul className="flex flex-col gap-2.5">
             {tool.bestFor.map((item) => (
               <li key={item} className="flex items-start gap-2.5 text-sm text-[#93a4c3]">
@@ -235,7 +238,7 @@ export function ToolProfile({ slug }: { slug: string }) {
           {/* Field notes — editorial pro tips, only for tools with authored deep content */}
           {tool.tips && tool.tips.length > 0 && (
             <div className="dossier-tips mt-6">
-              <h3 className="dossier-tips-h">// FIELD NOTES · PRO TIPS</h3>
+              <h3 className="dossier-tips-h">Practical tips</h3>
               <ul className="flex flex-col gap-2.5 mt-3">
                 {tool.tips.map((tip) => (
                   <li key={tip} className="flex items-start gap-2.5 text-sm text-[#93a4c3]">

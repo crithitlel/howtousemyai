@@ -21,7 +21,7 @@ export default function PrivacyPage() {
             <i>//</i>
             <span className="v2-crumb-cur">PRIVACY</span>
           </div>
-          <h1 className="v2-pagetitle">PRIVACY<span className="v2-tred">.</span>POLICY</h1>
+          <h1 className="v2-pagetitle">Privacy policy</h1>
           <p className="v2-pagelead">Last updated: May 2026 — what we collect, how we use it, and what we never do.</p>
         </div>
 

@@ -129,7 +129,7 @@ export default function CompareTray() {
                   </div>
 
                   <div className="cmp-col-actions">
-                    <Link href={`/tools/${slugify(t.name)}`} className="cmp-act-dossier" onClick={() => setOpen(false)}>DOSSIER ▸</Link>
+                    <Link href={`/tools/${slugify(t.name)}`} className="cmp-act-dossier" onClick={() => setOpen(false)}>GUIDE →</Link>
                     <a href={getToolUrl(t.name, t.url)} target="_blank" rel="sponsored noopener noreferrer" className="cmp-act-visit">VISIT ↗</a>
                   </div>
                 </div>

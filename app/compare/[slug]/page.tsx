@@ -1,3 +1,4 @@
+import FaviconImg from "../../components/FaviconImg";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -47,11 +48,11 @@ interface CompareTool {
 function priceInfo(name: string, pricing: "Free" | "Freemium" | "Paid", url: string): { label: string; url?: string } {
   const priced = PRICE_BY_NAME.get(name);
   if (priced) {
-    return { label: `From $${priced.monthlyUSD}/mo${priced.note ? ` (${priced.note})` : ""}`, url: priced.pricingUrl };
+    return { label: "Check current plans", url: priced.pricingUrl };
   }
   if (pricing === "Free") return { label: "Free" };
-  if (pricing === "Freemium") return { label: "Free plan available", url };
-  return { label: "Paid — see current pricing", url };
+  if (pricing === "Freemium") return { label: "Check plans", url };
+  return { label: "Check pricing", url };
 }
 
 function resolveTool(c: CompareToolContent): CompareTool {
@@ -88,61 +89,61 @@ const COMPARISONS: Record<string, Comparison> = {
     category: "Writing & AI Assistants",
     tool1: {
       slug: "chatgpt",
-      tagline: "The world's most popular AI assistant",
-      pros: ["Largest user base and community", "Excellent plugin and GPT ecosystem", "Strong at coding and structured tasks", "DALL-E 3 image generation built in", "Voice mode and mobile apps"],
-      cons: ["Can be verbose and over-explain", "Knowledge cutoff without browsing", "GPT-4 rate-limited on free tier", "Less nuanced on sensitive topics"],
-      bestFor: "General-purpose tasks, coding, and users who want the widest ecosystem",
+      tagline: "A shared workspace for drafts, data and images",
+      pros: ["Revise text and images in a single conversation", "Ask questions about files you provide", "Turn notes into a first draft or prototype"],
+      cons: ["Check calculations against source data", "Long conversations can carry forward outdated assumptions"],
+      bestFor: "Shifting between research, drafts and visual examples",
     },
     tool2: {
       slug: "claude",
-      tagline: "Anthropic's thoughtful AI for nuanced work",
-      pros: ["200k context window handles huge documents", "More nuanced, careful writing style", "Better at following complex instructions", "Stronger reasoning and analysis", "Less prone to hallucination"],
-      cons: ["Smaller ecosystem than ChatGPT", "No image generation", "Fewer integrations and plugins", "Less known outside tech circles"],
-      bestFor: "Long documents, nuanced writing, and tasks requiring careful reasoning",
+      tagline: "Read and revise related documents together",
+      pros: ["Compare passages across drafts", "Apply a style guide to a revision", "Organize reference material in a project"],
+      cons: ["Check citations and page references against the source", "Use a dedicated image tool for photorealistic output"],
+      bestFor: "Reviewing a proposal against a brief or editing a long draft",
     },
     verdict: "Claude",
     verdictWinner: "tool2",
-    verdictDetail: "For pure writing quality and handling complex, nuanced tasks, Claude edges ahead. But if you want the broadest ecosystem, integrations, and image generation, ChatGPT wins. Most power users keep both.",
+    verdictDetail: "Try Claude for comparing two versions of a long proposal. Choose ChatGPT when the same project also needs illustrations or a data chart. Test both against the same source paragraph and check which one preserves the exceptions.",
   },
   "chatgpt-vs-gemini": {
     category: "AI Assistants",
     tool1: {
       slug: "chatgpt",
-      tagline: "The world's most popular AI assistant",
-      pros: ["Best-in-class GPT-4o model", "Huge plugin and GPT store ecosystem", "DALL-E 3 image generation", "Excellent coding ability", "Strong track record and reliability"],
-      cons: ["Not deeply integrated with Google services", "Separate app from existing workflows", "Can hallucinate confidently", "Rate limits on free tier"],
-      bestFor: "Standalone AI tasks, coding, content creation, and users outside Google ecosystem",
+      tagline: "A shared workspace for drafts, data and images",
+      pros: ["Revise text and images in a single conversation", "Ask questions about files you provide", "Turn notes into a first draft or prototype"],
+      cons: ["Check calculations against source data", "Long conversations can carry forward outdated assumptions"],
+      bestFor: "Shifting between research, drafts and visual examples",
     },
     tool2: {
       slug: "gemini",
-      tagline: "Google's AI deeply integrated with Search and Workspace",
-      pros: ["Native Google Search grounding", "Gmail, Docs, Drive integration", "1M token context window on Advanced", "Free tier is generous", "Best for Google Workspace users"],
-      cons: ["Weaker coding than ChatGPT", "Less consistent quality", "Ecosystem still maturing", "Advanced tier is expensive"],
-      bestFor: "Google Workspace users, research with cited sources, and Gmail/Docs workflows",
+      tagline: "Work with documents, images and Google services",
+      pros: ["Compare a screenshot with a written brief", "Summarize material in connected Google apps", "Draft replies from a thread"],
+      cons: ["Connections depend on account permissions", "Verify which version of a shared file was used"],
+      bestFor: "Projects that already live in Google Workspace",
     },
     verdict: "ChatGPT",
     verdictWinner: "tool1",
-    verdictDetail: "ChatGPT leads on raw capability and consistency. Gemini wins if you live in Google Workspace — the integrations are genuinely useful. For everything else, ChatGPT is the stronger choice.",
+    verdictDetail: "Start with Gemini if you have permission to use connected Workspace files. Choose ChatGPT for a standalone project mixing writing, image edits and data analysis.",
   },
-  "midjourney-vs-dall-e-3": {
+  "midjourney-vs-chatgpt-images": {
     category: "Image Generation",
     tool1: {
       slug: "midjourney",
-      tagline: "The gold standard for AI art quality",
-      pros: ["Highest aesthetic quality of any AI image tool", "Exceptional at artistic and stylised images", "Active Discord community with inspiration", "v6 model is photorealistic", "Consistent character and style control"],
-      cons: ["No free tier", "Discord-only interface (until recently)", "Less accurate at following exact text prompts", "Can't generate images with accurate text"],
-      bestFor: "Artists, designers, and anyone who prioritises image quality over everything else",
+      tagline: "Explore a visual concept through variations",
+      pros: ["Compare several compositions", "Control framing with aspect ratios", "Use visual references to guide style"],
+      cons: ["Typography may need manual correction", "Changes can alter small product details"],
+      bestFor: "Early art direction and visual exploration",
     },
     tool2: {
-      slug: "dall-e-3",
-      tagline: "OpenAI's image model integrated into ChatGPT",
-      pros: ["Excellent at following exact text prompts", "Integrated into ChatGPT for easy access", "Better at rendering text in images", "Free tier via ChatGPT", "Great for precise, literal image requests"],
-      cons: ["Less artistic flair than Midjourney", "Lower aesthetic ceiling", "Limited fine-tuning control", "Slower generation"],
-      bestFor: "Precise, literal images and users already using ChatGPT",
+      slug: "chatgpt-images",
+      tagline: "Create and edit an image in a conversation",
+      pros: ["Describe a scene in plain language", "Revise a region using a reference", "Iterate on composition and copy together"],
+      cons: ["Verify text and logos before publication", "Repeated edits can change details outside the target area"],
+      bestFor: "Mockups with several rounds of feedback",
     },
     verdict: "Midjourney",
     verdictWinner: "tool1",
-    verdictDetail: "For pure image quality and artistic output, Midjourney wins clearly. DALL-E 3 is better when you need exact prompt adherence or have text in your image. If budget isn't a concern, Midjourney is the clear choice.",
+    verdictDetail: "Try Midjourney when you need several visual directions. Try ChatGPT Images when you have a reference and a precise set of edits. Compare the final logo and lettering at print size.",
   },
   "github-copilot-vs-cursor": {
     category: "AI Coding",
@@ -156,7 +157,7 @@ const COMPARISONS: Record<string, Comparison> = {
     tool2: {
       slug: "cursor", domain: "cursor.com", // domain override: lib has cursor.sh, this page shows cursor.com
       tagline: "The AI-first code editor that thinks in whole files",
-      pros: ["Can edit entire files and multi-file changes", "Understands full codebase context", "Composer mode for agentic coding", "Faster for large refactors", "Free tier is generous"],
+      pros: ["Can edit entire files and multi-file changes", "Understands full codebase context", "Composer mode for agentic coding", "Faster for large refactors"],
       cons: ["VS Code fork — switching cost for other editors", "Less stable than GitHub Copilot", "Codebase indexing can be slow", "Smaller company, less enterprise trust"],
       bestFor: "Developers who want AI that can plan and implement across the whole codebase",
     },
@@ -170,15 +171,15 @@ const COMPARISONS: Record<string, Comparison> = {
       slug: "jasper",
       tagline: "Enterprise AI writing for marketing teams",
       pros: ["50+ marketing-specific templates", "Brand voice settings keep content on-brand", "Campaigns feature for multi-channel content", "Integrates with Surfer SEO", "Strong enterprise support"],
-      cons: ["Expensive — starts at $49/month", "Overkill for solo creators", "Steeper learning curve", "Output still needs editing"],
+      cons: ["Check the seat count and billing period before subscribing", "Overkill for solo creators", "Steeper learning curve", "Output still needs editing"],
       bestFor: "Marketing teams producing high volumes of on-brand content",
     },
     tool2: {
       slug: "copy-ai",
-      tagline: "Fast AI copywriting for individuals and teams",
-      pros: ["Generous free tier", "Faster for short-form copy", "Workflows for repeatable content processes", "Easier to get started", "Good for social and ad copy"],
-      cons: ["Less brand control than Jasper", "Weaker long-form content", "Output can feel templated", "Fewer enterprise features"],
-      bestFor: "Individuals and small teams who need fast short-form copy without the enterprise price tag",
+      tagline: "Repeatable sales and marketing workflows",
+      pros: ["Structure research on target accounts", "Draft outreach from approved information", "Reuse the steps across accounts"],
+      cons: ["Check company facts before outreach", "A workflow takes time to configure"],
+      bestFor: "Sales teams repeating a defined research and outreach process",
     },
     verdict: "tie",
     verdictWinner: "tie",
@@ -196,10 +197,10 @@ const COMPARISONS: Record<string, Comparison> = {
     },
     tool2: {
       slug: "chatgpt",
-      tagline: "The world's most versatile AI assistant",
-      pros: ["Far more versatile — writes, codes, analyses", "Better at creative and generative tasks", "Larger context window", "Can browse the web too", "Plugin ecosystem extends capabilities"],
-      cons: ["Web browsing is optional, not default", "Citations less reliable", "Can hallucinate confidently", "Slower for pure research tasks"],
-      bestFor: "Everything except pure research — writing, coding, analysis, brainstorming",
+      tagline: "A shared workspace for drafts, data and images",
+      pros: ["Revise text and images in a single conversation", "Ask questions about files you provide", "Turn notes into a first draft or prototype"],
+      cons: ["Check calculations against source data", "Long conversations can carry forward outdated assumptions"],
+      bestFor: "Shifting between research, drafts and visual examples",
     },
     verdict: "Perplexity AI",
     verdictWinner: "tool1",
@@ -210,27 +211,27 @@ const COMPARISONS: Record<string, Comparison> = {
     tool1: {
       slug: "heygen",
       tagline: "AI avatar videos with realistic lip-sync",
-      pros: ["Best-in-class lip-sync quality", "Video translation in 100+ languages", "Generous free tier (1 credit/month)", "Fast generation times", "Strong API for developers"],
-      cons: ["Avatar quality varies by plan", "Limited customisation on free tier", "Less enterprise focus", "Newer company"],
+      pros: ["Video translation and dubbing", "Short clips are useful for evaluating a presenter", "Fast generation times", "Strong API for developers"],
+      cons: ["Avatar quality varies by plan", "Less enterprise focus", "Newer company"],
       bestFor: "Creators, marketers, and developers needing realistic avatar videos at scale",
     },
     tool2: {
       slug: "synthesia",
       tagline: "Enterprise AI video for training and comms",
       pros: ["Trusted by 50,000+ companies", "Strong compliance and enterprise security", "Better customisation for brand videos", "Wider avatar library", "Robust template system"],
-      cons: ["No free tier", "More expensive", "Slower iteration for creative work", "Less flexible for consumer use"],
+      cons: ["Slower iteration for creative work", "Less flexible for consumer use"],
       bestFor: "Enterprises producing training videos, internal communications, and compliance content",
     },
     verdict: "HeyGen",
     verdictWinner: "tool1",
-    verdictDetail: "HeyGen wins on value — better lip-sync, a free tier, and faster generation. Synthesia wins for enterprise teams that need compliance, security, and a trusted vendor. For most creators and marketers, HeyGen is the better choice.",
+    verdictDetail: "For a translated product demo, test HeyGen with your hardest brand names. For a training series, test how quickly your team can update the same scene across multiple Synthesia videos.",
   },
   "suno-vs-udio": {
     category: "AI Music",
     tool1: {
       slug: "suno",
       tagline: "Generate full songs with vocals from a text prompt",
-      pros: ["Easiest to use — one prompt creates a full song", "Impressive vocal quality", "Great genre variety", "Free tier with daily credits", "Fastest results"],
+      pros: ["Easiest to use — one prompt creates a full song", "Impressive vocal quality", "Great genre variety", "Fastest results"],
       cons: ["Less control over individual elements", "Lyrics can be repetitive", "Limited stem export options", "Copyright questions still unresolved"],
       bestFor: "Quick full-song generation and creators who want results with minimal effort",
     },
@@ -238,7 +239,7 @@ const COMPARISONS: Record<string, Comparison> = {
       slug: "udio",
       tagline: "Studio-quality AI music with more creative control",
       pros: ["Higher audio fidelity on many genres", "More granular prompt control", "Better for niche genres", "Section-by-section generation", "Strong community and inspiration feed"],
-      cons: ["Slightly steeper learning curve", "Less consistent results", "Slower generation", "Smaller free tier"],
+      cons: ["Slightly steeper learning curve", "Less consistent results", "Slower generation"],
       bestFor: "Musicians and producers who want more control and higher audio quality",
     },
     verdict: "tie",
@@ -249,21 +250,21 @@ const COMPARISONS: Record<string, Comparison> = {
     category: "Image Generation",
     tool1: {
       slug: "midjourney",
-      tagline: "Best image quality, no technical setup",
-      pros: ["Highest aesthetic quality output", "No technical knowledge required", "Consistent, reliable results", "Active community and inspiration", "Frequent model updates"],
-      cons: ["Paid only — no free tier", "No local/offline use", "Less control over fine details", "Closed source"],
-      bestFor: "Anyone who wants the best-looking AI images without any technical setup",
+      tagline: "Explore a visual concept through variations",
+      pros: ["Compare several compositions", "Control framing with aspect ratios", "Use visual references to guide style"],
+      cons: ["Typography may need manual correction", "Changes can alter small product details"],
+      bestFor: "Early art direction and visual exploration",
     },
     tool2: {
       slug: "stable-diffusion",
-      tagline: "Open-source image generation with unlimited control",
-      pros: ["Completely free and open-source", "Run locally for total privacy", "Thousands of community fine-tuned models", "Full control via ComfyUI or A1111", "No usage limits when self-hosted"],
-      cons: ["Requires technical setup", "Quality depends heavily on prompting skill", "Time-consuming to get great results", "Hardware requirements for local use"],
-      bestFor: "Developers, researchers, and power users who want full control and no usage limits",
+      tagline: "Choose a model and control its settings",
+      pros: ["Run supported models on compatible hardware", "Record settings to compare generations", "Select a workflow that supports custom weights"],
+      cons: ["Check the license for each model", "Local generation requires setup and adequate memory"],
+      bestFor: "Reproducible image experiments and custom pipelines",
     },
     verdict: "Midjourney",
     verdictWinner: "tool1",
-    verdictDetail: "Midjourney wins for output quality and ease of use. Stable Diffusion wins for cost, privacy, and unlimited customisation. Choose Midjourney if you want great results fast. Choose Stable Diffusion if you want total control and don't mind the setup.",
+    verdictDetail: "Midjourney wins for output quality and ease of use. Stable Diffusion wins for cost, privacy, and custom model settings. Choose Midjourney if you want great results fast. Choose Stable Diffusion if you want total control and don't mind the setup.",
   },
   "notion-ai-vs-chatgpt": {
     category: "Writing & Productivity",
@@ -276,10 +277,10 @@ const COMPARISONS: Record<string, Comparison> = {
     },
     tool2: {
       slug: "chatgpt",
-      tagline: "The most capable standalone AI assistant",
-      pros: ["Far more capable at complex tasks", "Better at long-form writing and reasoning", "Broader range of use cases", "More up-to-date knowledge with browsing", "Better value for money"],
-      cons: ["Context-switching away from your notes", "Doesn't know your Notion content", "Separate interface to manage", "Less integrated into workflows"],
-      bestFor: "Power users who want the most capable AI for writing, research, and complex tasks",
+      tagline: "A shared workspace for drafts, data and images",
+      pros: ["Revise text and images in a single conversation", "Ask questions about files you provide", "Turn notes into a first draft or prototype"],
+      cons: ["Check calculations against source data", "Long conversations can carry forward outdated assumptions"],
+      bestFor: "Shifting between research, drafts and visual examples",
     },
     verdict: "ChatGPT",
     verdictWinner: "tool2",
@@ -298,7 +299,7 @@ const COMPARISONS: Record<string, Comparison> = {
       slug: "clearscope",
       tagline: "The gold standard for content optimisation",
       pros: ["More accurate NLP analysis", "Cleaner, simpler interface", "Better Google Docs integration", "Trusted by larger enterprises", "More reliable content grades"],
-      cons: ["No built-in AI writer", "More expensive", "Less keyword research functionality", "Fewer features overall"],
+      cons: ["No built-in AI writer", "Less keyword research functionality", "Fewer features overall"],
       bestFor: "Editorial teams and agencies who prioritise content quality and accuracy above all",
     },
     verdict: "Surfer SEO",
@@ -310,8 +311,8 @@ const COMPARISONS: Record<string, Comparison> = {
     tool1: {
       slug: "grammarly",
       tagline: "AI writing assistant that works everywhere",
-      pros: ["Works across every app via browser extension", "Real-time suggestions as you type", "Tone detector and rewrite suggestions", "Generous free tier", "Excellent mobile keyboard"],
-      cons: ["Surface-level style suggestions on free tier", "Can be overly aggressive with suggestions", "Less useful for long-form creative writing", "Premium features gated"],
+      pros: ["Works across every app via browser extension", "Real-time suggestions as you type", "Tone detector and rewrite suggestions", "Excellent mobile keyboard"],
+      cons: ["Can be overly aggressive with suggestions", "Less useful for long-form creative writing", "Premium features gated"],
       bestFor: "Anyone who writes across multiple apps and wants real-time grammar and tone help",
     },
     tool2: {
@@ -329,17 +330,17 @@ const COMPARISONS: Record<string, Comparison> = {
     category: "Writing & AI Assistants",
     tool1: {
       slug: "gemini",
-      tagline: "Google's multimodal AI across its ecosystem",
-      pros: ["Deep Google Workspace integration (Docs, Gmail, Sheets)", "Strong multimodal image and video understanding", "Large context window and fast responses", "Free tier is generous", "Real-time info via Google Search"],
-      cons: ["Writing can feel less polished than Claude", "Occasional refusals on benign prompts", "Best features tied to Google ecosystem", "Consistency varies across model versions"],
-      bestFor: "Google Workspace users who want AI inside the tools they already use",
+      tagline: "Work with documents, images and Google services",
+      pros: ["Compare a screenshot with a written brief", "Summarize material in connected Google apps", "Draft replies from a thread"],
+      cons: ["Connections depend on account permissions", "Verify which version of a shared file was used"],
+      bestFor: "Projects that already live in Google Workspace",
     },
     tool2: {
       slug: "claude",
-      tagline: "Anthropic's thoughtful AI for nuanced work",
-      pros: ["Exceptional long-form and nuanced writing", "Handles very large documents natively", "Follows complex, multi-step instructions well", "Strong reasoning and low hallucination"],
-      cons: ["No native image generation", "Smaller ecosystem and fewer integrations", "No built-in web browsing on lower tiers"],
-      bestFor: "Long documents, careful writing, and complex reasoning tasks",
+      tagline: "Read and revise related documents together",
+      pros: ["Compare passages across drafts", "Apply a style guide to a revision", "Organize reference material in a project"],
+      cons: ["Check citations and page references against the source", "Use a dedicated image tool for photorealistic output"],
+      bestFor: "Reviewing a proposal against a brief or editing a long draft",
     },
     verdict: "Claude",
     verdictWinner: "tool2",
@@ -356,10 +357,10 @@ const COMPARISONS: Record<string, Comparison> = {
     },
     tool2: {
       slug: "gemini",
-      tagline: "Google's multimodal AI across its ecosystem",
-      pros: ["Deep Google integration and multimodal skills", "Handles creative and productivity tasks too", "Generous free tier", "Real-time Google Search grounding"],
-      cons: ["Citations less transparent than Perplexity", "Can over-refuse benign prompts", "Best features tied to Google ecosystem"],
-      bestFor: "General-purpose use with Google integration and multimodal needs",
+      tagline: "Work with documents, images and Google services",
+      pros: ["Compare a screenshot with a written brief", "Summarize material in connected Google apps", "Draft replies from a thread"],
+      cons: ["Connections depend on account permissions", "Verify which version of a shared file was used"],
+      bestFor: "Projects that already live in Google Workspace",
     },
     verdict: "Perplexity",
     verdictWinner: "tool1",
@@ -371,15 +372,15 @@ const COMPARISONS: Record<string, Comparison> = {
       slug: "jasper",
       tagline: "Enterprise AI writing for marketing teams",
       pros: ["Strong brand-voice and team features", "50+ marketing templates", "Polished, on-brand output", "Good integrations for marketing stacks"],
-      cons: ["More expensive than most rivals", "Overkill for solo/light users", "No free plan, trial only"],
+      cons: ["More expensive than most rivals", "Overkill for solo/light users"],
       bestFor: "Marketing teams that need on-brand content at scale",
     },
     tool2: {
       slug: "writesonic",
-      tagline: "AI writer with built-in SEO optimization",
-      pros: ["Built-in SEO optimization for blog posts", "More affordable than Jasper", "100+ templates", "Free tier to start"],
-      cons: ["Brand-voice control weaker than Jasper", "Quality varies on long-form", "Interface can feel cluttered"],
-      bestFor: "Bloggers and SMBs who want SEO-focused content on a budget",
+      tagline: "Monitor brand visibility in AI search",
+      pros: ["Track questions from potential buyers", "Inspect the sources mentioned in search answers", "Find pages that need stronger evidence"],
+      cons: ["Results vary between searches", "Visibility alone does not measure sales"],
+      bestFor: "Teams maintaining search content and product pages",
     },
     verdict: "Jasper",
     verdictWinner: "tool1",
@@ -390,7 +391,7 @@ const COMPARISONS: Record<string, Comparison> = {
     tool1: {
       slug: "canva-ai",
       tagline: "AI design tools for everyone",
-      pros: ["Easiest for non-designers", "Huge template library plus AI generation", "Everything in one web app", "Generous free tier"],
+      pros: ["Easiest for non-designers", "Huge template library plus AI generation", "Everything in one web app"],
       cons: ["Less control than pro tools", "Generic look if templates overused", "Advanced editing is limited"],
       bestFor: "Non-designers making social graphics, docs, and quick visuals",
     },
@@ -410,16 +411,16 @@ const COMPARISONS: Record<string, Comparison> = {
     tool1: {
       slug: "leonardo-ai",
       tagline: "Fine-tuned models for game and product art",
-      pros: ["Fine-tuned models for consistent characters/assets", "Generous free daily credits", "Fine control over models and settings", "Great for game and product imagery"],
+      pros: ["Fine-tuned models for consistent characters/assets", "Fine control over models and settings", "Great for game and product imagery"],
       cons: ["Slightly behind Midjourney on pure art quality", "More settings can overwhelm beginners", "Best output needs tuning"],
       bestFor: "Game artists, product teams, and consistent-asset workflows",
     },
     tool2: {
       slug: "midjourney",
-      tagline: "The gold standard for AI art",
-      pros: ["Best-in-class visual quality and aesthetics", "Excellent for concept art and mood", "Strong, active community", "Consistent, striking results"],
-      cons: ["Paid-only, no free tier", "Less fine-grained control", "Historically Discord-based workflow"],
-      bestFor: "Anyone who wants the most visually stunning AI art",
+      tagline: "Explore a visual concept through variations",
+      pros: ["Compare several compositions", "Control framing with aspect ratios", "Use visual references to guide style"],
+      cons: ["Typography may need manual correction", "Changes can alter small product details"],
+      bestFor: "Early art direction and visual exploration",
     },
     verdict: "Midjourney",
     verdictWinner: "tool2",
@@ -430,16 +431,16 @@ const COMPARISONS: Record<string, Comparison> = {
     tool1: {
       slug: "ideogram",
       tagline: "AI images with readable text",
-      pros: ["Renders legible text in images (logos, posters)", "Free tier available", "Good prompt adherence", "Strong for graphic design use cases"],
+      pros: ["Renders legible text in images (logos, posters)", "Good prompt adherence", "Strong for graphic design use cases"],
       cons: ["Art quality slightly below Midjourney", "Smaller community", "Fewer style controls"],
       bestFor: "Posters, logos, and any image that needs readable text",
     },
     tool2: {
       slug: "midjourney",
-      tagline: "The gold standard for AI art",
-      pros: ["Best-in-class visual quality", "Excellent aesthetics and concept art", "Large, active community"],
-      cons: ["Struggles to render clean text", "Paid-only", "Less control over exact output"],
-      bestFor: "Pure visual quality and artistic imagery",
+      tagline: "Explore a visual concept through variations",
+      pros: ["Compare several compositions", "Control framing with aspect ratios", "Use visual references to guide style"],
+      cons: ["Typography may need manual correction", "Changes can alter small product details"],
+      bestFor: "Early art direction and visual exploration",
     },
     verdict: "Depends on need",
     verdictWinner: "tie",
@@ -450,7 +451,7 @@ const COMPARISONS: Record<string, Comparison> = {
     tool1: {
       slug: "gamma",
       tagline: "Generate full decks from a prompt",
-      pros: ["Fastest way to a complete deck", "Flexible cards that work as web pages too", "Good free tier", "Clean, modern default styling"],
+      pros: ["Fastest way to a complete deck", "Flexible cards that work as web pages too", "Clean, modern default styling"],
       cons: ["Less template variety than Beautiful.ai", "Fine layout control is limited", "Exports can need cleanup"],
       bestFor: "Speed — turning an idea into a styled deck in minutes",
     },
@@ -470,7 +471,7 @@ const COMPARISONS: Record<string, Comparison> = {
     tool1: {
       slug: "otter-ai",
       tagline: "Real-time transcription and notes",
-      pros: ["Excellent live transcription", "Strong free tier", "Clean, searchable notes", "Good mobile app for in-person meetings"],
+      pros: ["Excellent live transcription", "Clean, searchable notes", "Good mobile app for in-person meetings"],
       cons: ["Summaries less action-oriented than Fireflies", "Integrations narrower", "Speaker labeling can slip"],
       bestFor: "Live transcription and note-taking, including in-person meetings",
     },
@@ -478,7 +479,7 @@ const COMPARISONS: Record<string, Comparison> = {
       slug: "fireflies-ai",
       tagline: "AI meeting assistant that joins calls",
       pros: ["Joins and records calls automatically", "Strong action-item and summary extraction", "Wide CRM and app integrations", "Good search across meetings"],
-      cons: ["Free tier more limited", "Bot-joins-call setup for some tools", "Occasional transcription errors"],
+      cons: ["Bot-joins-call setup for some tools", "Occasional transcription errors"],
       bestFor: "Teams that want automatic call recording and CRM-synced summaries",
     },
     verdict: "Depends on use",
@@ -490,14 +491,14 @@ const COMPARISONS: Record<string, Comparison> = {
     tool1: {
       slug: "quillbot",
       tagline: "Paraphrasing and rewriting tool",
-      pros: ["Best-in-class paraphrasing and rewriting", "Summarizer and citation tools", "Affordable", "Good for students and researchers"],
+      pros: ["Summarizer and citation tools", "Affordable", "Good for students and researchers"],
       cons: ["Weaker real-time grammar than Grammarly", "Fewer style/tone features", "Narrower use case"],
       bestFor: "Paraphrasing, summarizing, and rewording existing text",
     },
     tool2: {
       slug: "grammarly",
       tagline: "Real-time grammar, clarity, and tone",
-      pros: ["Excellent real-time grammar and clarity", "Works everywhere via browser extension", "Tone and style suggestions", "Strong free tier"],
+      pros: ["Excellent real-time grammar and clarity", "Works everywhere via browser extension", "Tone and style suggestions"],
       cons: ["Paraphrasing weaker than Quillbot", "Premium needed for advanced features", "Can over-suggest edits"],
       bestFor: "Everyday grammar, clarity, and tone across all your writing",
     },
@@ -517,7 +518,7 @@ const COMPARISONS: Record<string, Comparison> = {
     tool2: {
       slug: "github-copilot",
       tagline: "AI pair programmer in your editor",
-      pros: ["Best-in-class code suggestions", "Deep GitHub and VS Code integration", "Chat and multi-file features", "Huge training base"],
+      pros: ["Deep GitHub and VS Code integration", "Chat and multi-file features", "Huge training base"],
       cons: ["Cloud-based — code leaves your machine", "Subscription cost", "Occasional confidently-wrong suggestions"],
       bestFor: "Most developers wanting the strongest everyday autocomplete",
     },
@@ -530,7 +531,7 @@ const COMPARISONS: Record<string, Comparison> = {
     tool1: {
       slug: "taskade",
       tagline: "Tasks, notes, and AI agents in one",
-      pros: ["Built-in AI agents that act inside projects", "Multiple views (list, board, mind map)", "Generous free tier", "Real-time collaboration"],
+      pros: ["Built-in AI agents that act inside projects", "Multiple views (list, board, mind map)", "Real-time collaboration"],
       cons: ["Smaller ecosystem than Notion", "Fewer third-party integrations", "Less powerful databases"],
       bestFor: "Solo users and small teams wanting tasks plus AI in one place",
     },
@@ -558,48 +559,48 @@ const COMPARISONS: Record<string, Comparison> = {
       slug: "jasper",
       tagline: "Enterprise AI writing for marketing",
       pros: ["Built for marketing and business copy", "Brand voice and 50+ templates", "Team and workflow features", "Polished, on-brand output"],
-      cons: ["Not designed for fiction", "Expensive for individuals", "No free plan"],
+      cons: ["Not designed for fiction", "Expensive for individuals"],
       bestFor: "Marketing teams producing business and ad copy",
     },
     verdict: "Depends on genre",
     verdictWinner: "tie",
     verdictDetail: "Writing a novel? Sudowrite wins decisively. Writing marketing copy? Jasper wins. They target completely different writers, so the choice is about what you write.",
   },
-  "dall-e-3-vs-stable-diffusion": {
+  "chatgpt-images-vs-stable-diffusion": {
     category: "AI Image Generation",
     tool1: {
-      slug: "dall-e-3",
-      tagline: "OpenAI's image model built into ChatGPT",
-      pros: ["Excellent prompt understanding via ChatGPT integration", "Great at following complex, detailed instructions", "Strong text rendering in images", "Easiest onboarding, no separate setup"],
-      cons: ["Less stylistic control than Stable Diffusion", "No local/offline option", "Can be conservative on certain content"],
-      bestFor: "Anyone who wants great results with zero setup, right inside ChatGPT",
+      slug: "chatgpt-images",
+      tagline: "Create and edit an image in a conversation",
+      pros: ["Describe a scene in plain language", "Revise a region using a reference", "Iterate on composition and copy together"],
+      cons: ["Verify text and logos before publication", "Repeated edits can change details outside the target area"],
+      bestFor: "Mockups with several rounds of feedback",
     },
     tool2: {
       slug: "stable-diffusion",
-      tagline: "Open-source, fully customizable image AI",
-      pros: ["Free and open-source, runs locally", "Massive ecosystem of custom models and styles", "Full control over every parameter", "No content restrictions from a central provider"],
-      cons: ["Steep learning curve for non-technical users", "Requires decent hardware or a paid host", "Quality depends heavily on chosen model/settings"],
-      bestFor: "Users who want full control, custom styles, or local/offline generation",
+      tagline: "Choose a model and control its settings",
+      pros: ["Run supported models on compatible hardware", "Record settings to compare generations", "Select a workflow that supports custom weights"],
+      cons: ["Check the license for each model", "Local generation requires setup and adequate memory"],
+      bestFor: "Reproducible image experiments and custom pipelines",
     },
     verdict: "Depends on need",
     verdictWinner: "tie",
-    verdictDetail: "DALL·E 3 wins for ease and instruction-following via ChatGPT; Stable Diffusion wins for control, customization, and cost at scale. Casual users pick DALL·E 3, power users and hobbyists pick Stable Diffusion.",
+    verdictDetail: "ChatGPT Images wins for ease and instruction-following via ChatGPT; Stable Diffusion wins for control, customization, and cost at scale. Casual users pick ChatGPT Images, power users and hobbyists pick Stable Diffusion.",
   },
   "krea-vs-midjourney": {
     category: "AI Image Generation",
     tool1: {
       slug: "krea",
       tagline: "Real-time AI image generation and upscaling",
-      pros: ["Real-time generation as you type or sketch", "Strong upscaling and enhancement tools", "Good for rapid iteration and mood exploration", "Useful free tier"],
+      pros: ["Real-time generation as you type or sketch", "Strong upscaling and enhancement tools", "Good for rapid iteration and mood exploration"],
       cons: ["Less polished final aesthetic than Midjourney", "Smaller style range", "Newer, smaller community"],
       bestFor: "Rapid ideation, sketch-to-image, and real-time creative exploration",
     },
     tool2: {
       slug: "midjourney",
-      tagline: "The gold standard for AI art",
-      pros: ["Best-in-class visual quality and aesthetics", "Excellent for concept art and mood", "Strong, active community"],
-      cons: ["No real-time generation", "Paid-only, no free tier", "Discord-based workflow history"],
-      bestFor: "Anyone who wants the most visually stunning finished AI art",
+      tagline: "Explore a visual concept through variations",
+      pros: ["Compare several compositions", "Control framing with aspect ratios", "Use visual references to guide style"],
+      cons: ["Typography may need manual correction", "Changes can alter small product details"],
+      bestFor: "Early art direction and visual exploration",
     },
     verdict: "Depends on stage",
     verdictWinner: "tie",
@@ -650,7 +651,7 @@ const COMPARISONS: Record<string, Comparison> = {
     tool1: {
       slug: "capcut-ai",
       tagline: "Free AI editing built for short-form video",
-      pros: ["Completely free with powerful AI features", "Best-in-class for TikTok/Reels/Shorts style editing", "Huge template and effects library", "Mobile and desktop, very fast workflow"],
+      pros: ["Completely free with powerful AI features", "Huge template and effects library", "Mobile and desktop, very fast workflow"],
       cons: ["Less suited to long-form or corporate video", "Some features tied to TikTok's ecosystem", "Fewer 'generate whole video' capabilities"],
       bestFor: "Short-form social video editing, captions, and trending effects",
     },
@@ -685,46 +686,6 @@ const COMPARISONS: Record<string, Comparison> = {
     verdictWinner: "tool2",
     verdictDetail: "HeyGen wins for professional, branded avatar video and multi-language business content. D-ID wins for quick, cheap talking-head clips from a single photo.",
   },
-  "rytr-vs-writesonic": {
-    category: "AI Writing",
-    tool1: {
-      slug: "rytr",
-      tagline: "Affordable AI writing assistant",
-      pros: ["Very affordable, generous free tier", "Good range of templates for everyday writing", "Simple, fast interface", "Solid for blogs, emails, and social copy"],
-      cons: ["Less powerful for long-form SEO content", "Fewer advanced marketing features", "Output can need more editing than pricier tools"],
-      bestFor: "Budget-conscious writers needing everyday content fast",
-    },
-    tool2: {
-      slug: "writesonic",
-      tagline: "AI writer with built-in SEO optimization",
-      pros: ["Built-in SEO optimization for blog content", "100+ templates for varied use cases", "Stronger for long-form articles", "Free tier to start"],
-      cons: ["Pricier at scale than Rytr", "Interface can feel busier", "Quality varies more on very long-form"],
-      bestFor: "Bloggers and SMBs who want SEO-focused long-form content",
-    },
-    verdict: "Depends on budget",
-    verdictWinner: "tie",
-    verdictDetail: "Writesonic wins for SEO-focused long-form content; Rytr wins on price for everyday short-form writing. Heavy bloggers lean Writesonic, budget users lean Rytr.",
-  },
-  "rytr-vs-copy-ai": {
-    category: "AI Copywriting",
-    tool1: {
-      slug: "rytr",
-      tagline: "Affordable AI writing assistant",
-      pros: ["Very affordable, generous free tier", "Broad template range for everyday copy", "Fast, simple to use", "Good for solo creators and small businesses"],
-      cons: ["Less marketing-team-oriented than Copy.ai", "Fewer workflow/automation features", "Basic brand-voice controls"],
-      bestFor: "Solo creators and small businesses on a budget",
-    },
-    tool2: {
-      slug: "copy-ai",
-      tagline: "AI copywriting for ads, emails, and social",
-      pros: ["Strong workflow automation for marketing teams", "Good brand voice and multi-step campaigns", "Solid free tier", "Built for repeatable marketing processes"],
-      cons: ["Best features behind paid plans", "Can be more than solo users need", "Learning curve for workflow features"],
-      bestFor: "Marketing teams wanting repeatable, automated copy workflows",
-    },
-    verdict: "Depends on team size",
-    verdictWinner: "tie",
-    verdictDetail: "Copy.ai wins for teams wanting workflow automation and brand consistency; Rytr wins for solo users who want simple, affordable copy fast.",
-  },
   "anyword-vs-copy-ai": {
     category: "AI Copywriting",
     tool1: {
@@ -736,10 +697,10 @@ const COMPARISONS: Record<string, Comparison> = {
     },
     tool2: {
       slug: "copy-ai",
-      tagline: "AI copywriting for ads, emails, and social",
-      pros: ["Broad general-purpose copywriting", "Strong workflow automation", "Good brand voice controls", "Generous free tier"],
-      cons: ["No built-in performance prediction", "Templates less data-driven than Anyword", "Best features need paid plan"],
-      bestFor: "General marketing copy across ads, emails, and social with workflow automation",
+      tagline: "Repeatable sales and marketing workflows",
+      pros: ["Structure research on target accounts", "Draft outreach from approved information", "Reuse the steps across accounts"],
+      cons: ["Check company facts before outreach", "A workflow takes time to configure"],
+      bestFor: "Sales teams repeating a defined research and outreach process",
     },
     verdict: "Anyword",
     verdictWinner: "tool1",
@@ -770,14 +731,14 @@ const COMPARISONS: Record<string, Comparison> = {
     tool1: {
       slug: "krea",
       tagline: "Real-time AI image generation and upscaling",
-      pros: ["Real-time generation and iteration", "Strong upscaling and enhancement", "Good for fast mood and concept exploration", "Useful free tier"],
+      pros: ["Real-time generation and iteration", "Strong upscaling and enhancement", "Good for fast mood and concept exploration"],
       cons: ["Less fine-grained model control than Leonardo", "Smaller style/model library", "Newer platform, smaller community"],
       bestFor: "Fast, real-time creative exploration and upscaling",
     },
     tool2: {
       slug: "leonardo-ai",
       tagline: "Fine-tuned models for game and product art",
-      pros: ["Fine-tuned models for consistent characters and assets", "Generous free daily credits", "Strong control via Elements and negative prompts", "Great for game and product imagery"],
+      pros: ["Fine-tuned models for consistent characters and assets", "Strong control via Elements and negative prompts", "Great for game and product imagery"],
       cons: ["No real-time generation mode", "More settings can overwhelm beginners", "Best output needs some tuning"],
       bestFor: "Game artists, product teams, and consistent-asset production work",
     },
@@ -790,7 +751,7 @@ const COMPARISONS: Record<string, Comparison> = {
     tool1: {
       slug: "zapier-ai",
       tagline: "AI-powered automation across your apps",
-      pros: ["Connects thousands of apps with AI-assisted automation", "Great for automating repetitive cross-app tasks", "AI steps for summarizing, classifying, and drafting", "Free tier to start"],
+      pros: ["Connects thousands of apps with AI-assisted automation", "Great for automating repetitive cross-app tasks", "AI steps for summarizing, classifying, and drafting"],
       cons: ["Not a workspace/docs tool itself", "Complex workflows can be tricky to debug", "Costs scale with task volume"],
       bestFor: "Automating tasks and data flow between the apps you already use",
     },
@@ -805,45 +766,45 @@ const COMPARISONS: Record<string, Comparison> = {
     verdictWinner: "tie",
     verdictDetail: "They solve different problems: Zapier AI automates actions between apps; Notion AI enhances a docs/knowledge workspace. Many teams use both together rather than choosing one.",
   },
-  "dall-e-3-vs-adobe-firefly": {
+  "chatgpt-images-vs-adobe-firefly": {
     category: "Image Generation",
     tool1: {
-      slug: "dall-e-3",
-      tagline: "OpenAI's image generator built into ChatGPT",
-      pros: ["Best-in-class natural language prompt understanding", "Integrated directly into ChatGPT for iterative editing", "Good at illustrations, concepts, and stylized art", "No separate app needed if you already use ChatGPT"],
-      cons: ["No commercial-safe training guarantee like Firefly", "Less precise for exact brand color/asset matching", "Limited fine-grained editing controls"],
-      bestFor: "Quick concept art and illustrations for people already living in ChatGPT",
+      slug: "chatgpt-images",
+      tagline: "Create and edit an image in a conversation",
+      pros: ["Describe a scene in plain language", "Revise a region using a reference", "Iterate on composition and copy together"],
+      cons: ["Verify text and logos before publication", "Repeated edits can change details outside the target area"],
+      bestFor: "Mockups with several rounds of feedback",
     },
     tool2: {
       slug: "adobe-firefly",
       tagline: "Adobe's commercially-safe generative AI",
       pros: ["Trained on licensed/Adobe Stock content for commercial safety", "Deep integration with Photoshop and Creative Cloud", "Strong generative fill and object removal tools", "Better for professional design pipelines"],
-      cons: ["Weaker at purely creative/imaginative prompts", "Requires Creative Cloud subscription for full features", "Smaller stylistic range than DALL-E 3 or Midjourney"],
+      cons: ["Weaker at purely creative/imaginative prompts", "Requires Creative Cloud subscription for full features", "Smaller stylistic range than ChatGPT Images or Midjourney"],
       bestFor: "Designers who need commercially-safe assets inside an existing Adobe workflow",
     },
     verdict: "Depends on job",
     verdictWinner: "tie",
-    verdictDetail: "DALL-E 3 wins for fast, creative concepts from a text prompt. Firefly wins when commercial-use safety and Photoshop integration matter more than raw creative range.",
+    verdictDetail: "ChatGPT Images wins for fast, creative concepts from a text prompt. Firefly wins when your team already edits in Photoshop more than raw creative range.",
   },
   "copy-ai-vs-writesonic": {
     category: "AI Writing",
     tool1: {
       slug: "copy-ai",
-      tagline: "Fast AI copywriting for ads and social",
-      pros: ["Very fast bulk generation of short-form variants", "Strong at ads, captions, and outreach copy", "Simple, low learning curve interface", "Workflow automations for repeatable content jobs"],
-      cons: ["Less suited to long-form SEO articles", "Generic output without heavy editing", "Fewer SEO-specific features than Writesonic"],
-      bestFor: "Teams needing fast ad copy, captions, and outreach messages at volume",
+      tagline: "Repeatable sales and marketing workflows",
+      pros: ["Structure research on target accounts", "Draft outreach from approved information", "Reuse the steps across accounts"],
+      cons: ["Check company facts before outreach", "A workflow takes time to configure"],
+      bestFor: "Sales teams repeating a defined research and outreach process",
     },
     tool2: {
       slug: "writesonic",
-      tagline: "SEO-focused AI content and article writer",
-      pros: ["Built-in SEO optimization and keyword targeting", "Strong at long-form blog articles", "Good for structured content like FAQs and product pages", "Chatsonic mode for conversational content help"],
-      cons: ["Long articles still need human editing for voice", "Can feel template-heavy vs. free-form", "Less snappy for quick one-off social posts"],
-      bestFor: "Content teams producing SEO-targeted blog articles at scale",
+      tagline: "Monitor brand visibility in AI search",
+      pros: ["Track questions from potential buyers", "Inspect the sources mentioned in search answers", "Find pages that need stronger evidence"],
+      cons: ["Results vary between searches", "Visibility alone does not measure sales"],
+      bestFor: "Teams maintaining search content and product pages",
     },
     verdict: "Depends on job",
     verdictWinner: "tie",
-    verdictDetail: "Copy.ai wins for fast, short-form marketing copy. Writesonic wins for long-form SEO content. Many teams use both for their respective strengths.",
+    verdictDetail: "Choose Copy.ai to repeat a sales outreach process. Choose Writesonic to investigate how a company appears in AI search results.",
   },
   "runway-vs-pika": {
     category: "Video Generation",
@@ -938,7 +899,7 @@ const COMPARISONS: Record<string, Comparison> = {
       slug: "pitch",
       tagline: "Collaborative presentation tool built for teams",
       pros: ["Real-time multiplayer editing like Figma/Notion", "Strong analytics on who viewed/engaged with a deck", "Good integrations with Slack, Notion, and data tools", "Clean, modern templates geared toward startups"],
-      cons: ["Less automatic design correction than Beautiful.ai", "Free tier is more limited", "Overkill for solo, one-off presentations"],
+      cons: ["Less automatic design correction than Beautiful.ai", "Overkill for solo, one-off presentations"],
       bestFor: "Teams that co-create decks together and want engagement analytics",
     },
     verdict: "Depends on job",
@@ -957,7 +918,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!data) return { title: "Not Found" };
   const t1 = resolveTool(data.tool1);
   const t2 = resolveTool(data.tool2);
-  const title = `${t1.name} vs ${t2.name} (${new Date().getFullYear()}) — Which is Better?`;
+  const title = `${t1.name} vs ${t2.name} — Which is Better?`;
   const description = `${t1.name} vs ${t2.name}: a complete side-by-side comparison of features, pricing, pros and cons. Find out which is best for your use case.`;
   return {
     title,
@@ -1000,7 +961,7 @@ export default async function ComparePage({ params }: { params: Promise<{ slug: 
         name: `Is ${tool1.name} free?`,
         acceptedAnswer: {
           "@type": "Answer",
-          text: tool1.pricing === "Free" ? `Yes, ${tool1.name} is completely free.` : tool1.pricing === "Freemium" ? `${tool1.name} has a free plan with limited features.` : `${tool1.name} is a paid tool.`,
+          text: tool1.pricing === "Free" ? `Yes, ${tool1.name} has a free option. Check the provider’s current limits.` : tool1.pricing === "Freemium" ? `${tool1.name} has a free plan with limited features.` : `${tool1.name} is a paid tool.`,
         },
       },
       {
@@ -1008,7 +969,7 @@ export default async function ComparePage({ params }: { params: Promise<{ slug: 
         name: `Is ${tool2.name} free?`,
         acceptedAnswer: {
           "@type": "Answer",
-          text: tool2.pricing === "Free" ? `Yes, ${tool2.name} is completely free.` : tool2.pricing === "Freemium" ? `${tool2.name} has a free plan with limited features.` : `${tool2.name} is a paid tool.`,
+          text: tool2.pricing === "Free" ? `Yes, ${tool2.name} has a free option. Check the provider’s current limits.` : tool2.pricing === "Freemium" ? `${tool2.name} has a free plan with limited features.` : `${tool2.name} is a paid tool.`,
         },
       },
     ],
@@ -1030,7 +991,7 @@ export default async function ComparePage({ params }: { params: Promise<{ slug: 
             <span className="v2-crumb-cur">{tool1.name} VS {tool2.name}</span>
           </div>
           <h1 className="v2-pagetitle">{tool1.name} <span className="v2-tred">VS</span> {tool2.name}</h1>
-          <p className="v2-pagelead">A complete side-by-side engagement — features, pricing, pros, cons, and a clear verdict.</p>
+          <p className="v2-pagelead">Compare pricing, key tradeoffs and which tool suits your needs.</p>
           <div className="v2-readbar">
             <span className="flex items-center gap-2"><i className="v2-dot v2-dot-red" /> {data.category.toUpperCase()}</span>
           </div>
@@ -1043,12 +1004,9 @@ export default async function ComparePage({ params }: { params: Promise<{ slug: 
             return (
               <div key={tool.name} className={`v2-panel v2-vscard${isWinner ? " is-win" : ""}`}>
                 <i className="v2-cb v2-cb-tl" /><i className="v2-cb v2-cb-tr" /><i className="v2-cb v2-cb-bl" /><i className="v2-cb v2-cb-br" />
-                {isWinner && <span className="v2-vs-pick">◆ OUR PICK</span>}
+                {isWinner && <span className="v2-vs-pick">Our pick</span>}
                 <div className="v2-vs-top">
-                  <span className="v2-mark" style={{ width: 44, height: 44, flexShrink: 0 }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`https://www.google.com/s2/favicons?domain=${tool.domain}&sz=64`} alt={tool.name} width={26} height={26} loading="lazy" />
-                  </span>
+                  <FaviconImg domain={tool.domain} alt={tool.name} size={28} />
                   <div>
                     <div className="v2-vs-name">{tool.name}</div>
                     <span className={`v2-pill v2-pill-${tool.pricing.toLowerCase()}`} style={{ marginTop: 4 }}>{tool.pricing}</span>
@@ -1095,7 +1053,7 @@ export default async function ComparePage({ params }: { params: Promise<{ slug: 
         {/* Verdict */}
         <div className="v2-panel v2-verdict">
           <i className="v2-cb v2-cb-tl" /><i className="v2-cb v2-cb-tr" /><i className="v2-cb v2-cb-bl" /><i className="v2-cb v2-cb-br" />
-          <p className="v2-verdict-h">▸ FINAL VERDICT</p>
+          <p className="v2-verdict-h">Our verdict</p>
           <h2 className="v2-verdict-title">
             {verdictWinner === "tie" ? "It's a tie — depends on your use case" : `${verdict} wins for most users`}
           </h2>
@@ -1103,7 +1061,7 @@ export default async function ComparePage({ params }: { params: Promise<{ slug: 
         </div>
 
         {/* More comparisons */}
-        <p className="v2-seclabel">▦ MORE ENGAGEMENTS</p>
+        <p className="v2-seclabel">More comparisons</p>
         <div className="v2-relgrid">
           {Object.entries(COMPARISONS)
             .filter(([s]) => s !== slug)

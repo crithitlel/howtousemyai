@@ -31,6 +31,7 @@ export default function SiteFooter() {
           <a href="/submit">Submit</a>
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
+          <a href="/disclosure">Affiliate disclosure</a>
         </div>
         <div className="v2-foot-brand">
           <div className="v2-foot-logo"><Logo size={20} /><span>HOWTOUSEMY<b>AI</b></span></div>
