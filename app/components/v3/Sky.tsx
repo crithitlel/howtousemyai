@@ -54,7 +54,7 @@ export default function Sky() {
     const input = canvas.parentElement!.querySelector(".v2-console input");
     const network = createNetwork();
     const replay = canvas.parentElement!.querySelector<HTMLButtonElement>(".star-replay")!;
-    let start = 0, actionBottom = 0;
+    let start = 0, actionBottom = 0, headerHeight = 0, sceneHeight = 0;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     let w = 0,
       h = 0,
@@ -93,7 +93,11 @@ export default function Sky() {
       w = rect.width;
       h = rect.height;
       if (!w || !h) return;
-      const key=[w,h,box.width,box.height,box.left-rect.left,box.top-rect.top,devicePixelRatio].join();
+      // Only the distant sky extends under the header. Keep foreground
+      // positions and scale relative to the original stage.
+      headerHeight = Math.max(0, canvas.parentElement!.getBoundingClientRect().top - rect.top);
+      sceneHeight = h - headerHeight;
+      const key=[w,h,headerHeight,box.width,box.height,box.left-rect.left,box.top-rect.top,devicePixelRatio].join();
       if (key===previousLayout) return;
       previousLayout=key;
       scroll();
@@ -105,8 +109,8 @@ export default function Sky() {
       field.width = canvas.width;
       field.height = canvas.height;
       s = phoneMode
-        ? Math.min(w / 390, h / 765, 1.12)
-        : Math.min(w / 1450, h / 965);
+        ? Math.min(w / 390, sceneHeight / 765, 1.12)
+        : Math.min(w / 1450, sceneHeight / 965);
       lx = box.left + box.width * 0.5 - rect.left;
       ly = box.top + box.height * 0.5 - rect.top;
       r = box.width * 0.5;
@@ -137,7 +141,7 @@ export default function Sky() {
       function contrast(x: number, y: number) {
         const radius = Math.hypot(x - lx, y - ly) / Math.max(1, r);
         const nearOrb = Math.max(0, Math.min(1, (radius - .93) * 2.3));
-        const underSearch = Math.exp(-(((y/h - .585) / .123)**2 + ((x/w - .5) / .31)**6));
+        const underSearch = Math.exp(-((((y-headerHeight)/sceneHeight - .585) / .123)**2 + ((x/w - .5) / .31)**6));
         const atLabels = Math.exp(-(((y-labelY) / (phoneMode ? 20 : 32))**2
           + ((x-lx) / Math.max(1,labelWidth))**8));
         return (.26 + .74 * nearOrb) * (1 - .77 * underSearch) * (1 - .92 * atLabels);
@@ -241,7 +245,7 @@ export default function Sky() {
       for (const [name, u, v, size, a] of phoneMode ? phone : desktop) {
         if (w < 1100 && (name === "CrB" || name === "Tri")) continue;
         c.save();
-        c.translate(w * u, h * v);
+        c.translate(w * u, headerHeight + sceneHeight * v);
         c.rotate(a);
         const scale = s * size;
         const twins = name === "Gem";
@@ -298,12 +302,13 @@ export default function Sky() {
       (phoneMode ? smallWorlds : worlds).forEach(([u, v, size], i) => {
         // Place the two low planets outside the shortcuts in landscape.
         const lower = i === 0 || i === 2;
-        const wide = w / h > 1.28 && h < 570;
+        const wide = w / sceneHeight > 1.28 && sceneHeight < 570;
         const side = i === 0 ? .91 : .085;
         const depth=[2.2,1.74,2.48,1.35,1.08][i];
         const x = (lower && wide ? side : u) * w + dx*depth + 5*s*sin(time*.1+i);
         const clearance = actionBottom + (size+6)*s + 6;
-        const baseY = lower && !wide ? Math.max(v*h,clearance) : v*h;
+        const orbitY = headerHeight + v * sceneHeight;
+        const baseY = lower && !wide ? Math.max(orbitY,clearance) : orbitY;
         const y = baseY + dy*depth + 5*s*cos(time*.12+i);
         // Slow rotating surfaces advance by less than a pixel between
         // refreshes. Their positions and parallax still update every frame.
@@ -324,7 +329,7 @@ export default function Sky() {
       const streak = phoneMode ? 2 : (time + 0.48) % 27;
       if (streak < 1.25) {
         c.save();
-        c.translate(w * (0.98 - 0.14 * streak), h * (0.018 + 0.098 * streak));
+        c.translate(w * (0.98 - 0.14 * streak), headerHeight + sceneHeight * (0.018 + 0.098 * streak));
         c.rotate(-0.46);
         c.globalAlpha = sin((streak * PI) / 1.25);
         const l = 105 * s;
