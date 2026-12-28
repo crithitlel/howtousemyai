@@ -1,3 +1,4 @@
+import { SITE_VERSION } from "./components/Logo";
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk, Chakra_Petch } from "next/font/google";
 import Script from "next/script";
@@ -7,9 +8,9 @@ import "./components/v3/interior.css";
 import "./lab/lab.css";
 import "./components/v3/brand.css";
 import "./components/v3/finish.css";
+import "./components/v3/intelligence.css";
 import CommandPaletteLauncher from "./components/CommandPaletteLauncher";
 import CompareTray from "./components/CompareTray";
-import SystemBackdrop from "./components/SystemBackdrop";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -38,16 +39,16 @@ const chakraPetch = Chakra_Petch({
 export const metadata: Metadata = {
   metadataBase: new URL("https://howtousemyai.com"),
   alternates: { canonical: "/" },
-  title: "HowToUseMyAI - Find the Perfect AI Tool",
+  title: `HowToUseMyAI ${SITE_VERSION} | Find AI tools by task`,
   description: "Describe what you want to accomplish and instantly find the best AI tool for the job — with step-by-step instructions to get started.",
   openGraph: {
-    title: "HowToUseMyAI - Find the Perfect AI Tool",
+    title: `HowToUseMyAI ${SITE_VERSION} | Find AI tools by task`,
     description: "Describe what you want to accomplish and instantly find the best AI tool for the job.",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "HowToUseMyAI - Find the Perfect AI Tool",
+    title: `HowToUseMyAI ${SITE_VERSION} | Find AI tools by task`,
     description: "Describe what you want to accomplish and instantly find the best AI tool for the job.",
   },
   verification: {
@@ -88,7 +89,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body className="min-h-full flex flex-col bg-[#070d20]">
         <div className="site-bg" aria-hidden="true" />
-        <SystemBackdrop />
         <CommandPaletteLauncher />
         <CompareTray />
         <div className="relative z-[1] flex flex-col flex-1 min-h-full">

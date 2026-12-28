@@ -3,7 +3,7 @@
 // interactive/animated pieces are client islands (HeroSearch, clock-free
 // effects holder, count-up). TOOLS/WORKFLOWS data stays server-side.
 import Link from "next/link";
-import Logo from "../components/Logo";
+import Logo, { SITE_VERSION } from "../components/Logo";
 import BrandMark from "../components/BrandMark";
 import HeroReadout from "../components/HeroReadout";
 import PinnedStrip from "../components/PinnedStrip";
@@ -53,7 +53,7 @@ export default function PreviewWhitePage() {
       <header className="v2-topbar">
         <Link href="/" className="v2-brand">
           <Logo size={22} />
-          <span>HOWTOUSEMY<b>AI</b></span>
+          <span>HOWTOUSEMY<b>AI</b></span><em>{SITE_VERSION}</em>
         </Link>
         <nav className="v2-nav">
           {[["Tools", "/tools"], ["Workflows", "/workflows"], ["Compare", "/compare"], ["Free", "/free"], ["Use Cases", "/best-ai-for"]].map(([t, h]) => (
@@ -78,7 +78,7 @@ export default function PreviewWhitePage() {
             Find the <span className="v2-display-blue">right AI</span><span className="v2-display-red">.</span>
           </h1>
           <p className="hp-hero-sub">
-            Describe what you're trying to do — we'll match you to the right tool and show you exactly how to use it.
+            Describe a task to find a tool and learn how to use it.
           </p>
 
           <HeroSearch />
@@ -96,7 +96,7 @@ export default function PreviewWhitePage() {
         </div>
 
         <div className="v2-grid v2-grid-index">
-          <a href={`/best-ai-for/${INDEX[0].slug}`} className="v2-cell v2-cell-feat v2-reveal">
+          <Link prefetch={false} href={`/best-ai-for/${INDEX[0].slug}`} className="v2-cell v2-cell-feat v2-reveal">
             <span className="v2-cell-top">
               <span className="hp-cell-badge">Most popular</span>
             </span>
@@ -106,23 +106,23 @@ export default function PreviewWhitePage() {
               <span>{INDEX[0].n} tools</span>
               <span className="v2-cell-go">Explore →</span>
             </span>
-          </a>
+          </Link>
           {INDEX.slice(1).map((c, i) => (
-            <a key={c.slug} href={`/best-ai-for/${c.slug}`} className="v2-cell v2-reveal" style={{ transitionDelay: `${(i + 1) * 45}ms` }}>
+            <Link prefetch={false} key={c.slug} href={`/best-ai-for/${c.slug}`} className="v2-cell v2-reveal" style={{ transitionDelay: `${(i + 1) * 45}ms` }}>
               <span className="v2-cell-name">{c.label}</span>
               <span className="v2-cell-foot">
                 <span>{c.n} tools</span>
                 <span className="v2-cell-go">Explore →</span>
               </span>
-            </a>
+            </Link>
           ))}
-          <a href="/best-ai-for" className="v2-cell v2-cell-cta v2-reveal" style={{ transitionDelay: `${INDEX.length * 45}ms` }}>
+          <Link prefetch={false} href="/best-ai-for" className="v2-cell v2-cell-cta v2-reveal" style={{ transitionDelay: `${INDEX.length * 45}ms` }}>
             <span className="v2-cell-cta-mark" aria-hidden="true">+</span>
             <span className="v2-cell-name">All categories</span>
             <span className="v2-cell-foot">
               <span className="v2-cell-go">Open →</span>
             </span>
-          </a>
+          </Link>
         </div>
       </section>
 
@@ -135,18 +135,18 @@ export default function PreviewWhitePage() {
 
         <div className="v2-targets v2-reveal">
           {featured[0] && (
-            <a href={`/tools/${slugify(featured[0].name)}`} className="v2-primary">
+            <Link prefetch={false} href={`/tools/${slugify(featured[0].name)}`} className="v2-primary">
               <span className="v2-primary-tag">Most popular</span>
               <BrandMark tool={featured[0]} size={66} />
               <h3 className="v2-primary-name">{featured[0].name}</h3>
               <p className="v2-primary-desc">{featured[0].description}</p>
               <span className="v2-primary-link">View tool →</span>
-            </a>
+            </Link>
           )}
 
           <div className="v2-seclist">
             {featured.slice(1, 6).map((t, i) => (
-              <a key={t.name} href={`/tools/${slugify(t.name)}`} className="v2-secitem">
+              <Link prefetch={false} key={t.name} href={`/tools/${slugify(t.name)}`} className="v2-secitem">
                 <span className="v2-secitem-n">{String(i + 2).padStart(2, "0")}</span>
                 <BrandMark tool={t} size={38} />
                 <span className="v2-secitem-body">
@@ -154,7 +154,7 @@ export default function PreviewWhitePage() {
                   <span className="v2-secitem-cat">{t.category}</span>
                 </span>
                 <span className="v2-secitem-arrow" aria-hidden="true">→</span>
-              </a>
+              </Link>
             ))}
           </div>
         </div>
@@ -169,7 +169,7 @@ export default function PreviewWhitePage() {
 
         <div className="v2-grid v2-reveal" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
           {WORKFLOWS.slice(0, 4).map((w, i) => (
-            <a key={w.slug} href={`/workflows/${w.slug}`} className="v2-cell v2-reveal" style={{ transitionDelay: `${i * 45}ms` }}>
+            <Link prefetch={false} key={w.slug} href={`/workflows/${w.slug}`} className="v2-cell v2-reveal" style={{ transitionDelay: `${i * 45}ms` }}>
               <span className="v2-cell-top">
                 <span className="v2-cell-n-icon">{w.icon}</span>
                 <span className="hp-difficulty">{w.difficulty}</span>
@@ -187,11 +187,11 @@ export default function PreviewWhitePage() {
                 <span>{w.time} · {w.steps.length} steps</span>
                 <span className="v2-cell-go">Start →</span>
               </span>
-            </a>
+            </Link>
           ))}
         </div>
         <div className="v2-reveal" style={{ textAlign: "center", marginTop: 32 }}>
-          <a href="/workflows" className="v2-ctabtn" style={{ display: "inline-flex" }}>All {WORKFLOWS.length} workflows</a>
+          <Link prefetch={false} href="/workflows" className="v2-ctabtn" style={{ display: "inline-flex" }}>All {WORKFLOWS.length} workflows</Link>
         </div>
       </section>
 
@@ -204,7 +204,7 @@ export default function PreviewWhitePage() {
 
         <div className="v2-duels">
           {COMPARE.map((c, i) => (
-            <a key={c.slug} href={`/compare/${c.slug}`} className="v2-duel v2-reveal" style={{ transitionDelay: `${i * 60}ms` }}>
+            <Link prefetch={false} key={c.slug} href={`/compare/${c.slug}`} className="v2-duel v2-reveal" style={{ transitionDelay: `${i * 60}ms` }}>
               <span className="v2-duel-top"><span>{c.label}</span></span>
               <div className="v2-duel-body">
                 <span className="v2-duel-side">{c.a}</span>
@@ -212,7 +212,7 @@ export default function PreviewWhitePage() {
                 <span className="v2-duel-side">{c.b}</span>
               </div>
               <span className="v2-duel-link">See verdict →</span>
-            </a>
+            </Link>
           ))}
         </div>
       </section>
@@ -232,14 +232,14 @@ export default function PreviewWhitePage() {
         <div className="v2-foot-grid">
           <div className="v2-foot-col">
             <span className="v2-foot-h">Site</span>
-            <a href="/tools">Tools</a><a href="/workflows">Workflows</a><a href="/compare">Compare</a><a href="/free">Free</a><a href="/best-ai-for">Use Cases</a><a href="/prompts">Prompts</a><a href="/glossary">Glossary</a><a href="/calculator">Cost Calculator</a>
+            <Link prefetch={false} href="/tools">Tools</Link><Link prefetch={false} href="/workflows">Workflows</Link><Link prefetch={false} href="/compare">Compare</Link><Link prefetch={false} href="/free">Free</Link><Link prefetch={false} href="/best-ai-for">Use Cases</Link><Link prefetch={false} href="/prompts">Prompts</Link><Link prefetch={false} href="/glossary">Glossary</Link><Link prefetch={false} href="/calculator">Cost Calculator</Link>
           </div>
           <div className="v2-foot-col">
             <span className="v2-foot-h">Company</span>
-            <a href="/about">About</a><a href="/submit">Submit</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
+            <Link prefetch={false} href="/about">About</Link><Link prefetch={false} href="/submit">Submit</Link><Link prefetch={false} href="/privacy">Privacy</Link><Link prefetch={false} href="/terms">Terms</Link>
           </div>
           <div className="v2-foot-brand">
-            <div className="v2-foot-logo"><Logo size={20} /><span>HOWTOUSEMY<b>AI</b></span></div>
+            <div className="v2-foot-logo"><Logo size={20} /><span>HOWTOUSEMY<b>AI</b></span><em>{SITE_VERSION}</em></div>
             <p className="v2-foot-mono"><span className="v2-tok"><ToolCountUp target={TOOLS.length} /></span> AI tools · <span className="v2-tok">{SECTOR_COUNT}</span> categories · <span className="v2-tok">{FREE_TO_TRY}</span> free to try</p>
             <p className="v2-foot-mono v2-foot-dim">© {new Date().getFullYear()} HowToUseMyAI. All rights reserved.</p>
           </div>

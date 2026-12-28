@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { mountArt } from "./monolith";
+import { useState } from "react";
+import NeuralScene from "../components/v3/NeuralScene";
 import { Lessons } from "./Lessons";
 
 const paths = [
@@ -20,25 +20,15 @@ function go(id:string) {
   target?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
 }
 
-function Sky(){
-  const sky=useRef<HTMLCanvasElement>(null), gem=useRef<HTMLCanvasElement>(null), control=useRef<HTMLButtonElement>(null);
-  useEffect(()=>mountArt(sky.current!,gem.current!,control.current!),[]);
-  return <>
-    <canvas ref={sky} className="lab-sky" aria-hidden="true" />
-    <canvas ref={gem} className="lab-gem" aria-hidden="true" />
-    <button ref={control} className="lab-pause" aria-label="Pause animation"><Icon d="M16 10v28M32 10v28"/><Icon d="M15 8v32l24-16Z"/></button>
-  </>;
-}
-
 export default function Lab(){
   const [track,setTrack]=useState(0);
   function lesson(i:number){setTrack(i);go("lab-lessons")}
   return <main className="lab">
     <section className="lab-hero" aria-labelledby="lab-title">
       <div className="lab-stage">
-        <Sky/>
+        <NeuralScene lab/>
         <div className="lab-intro">
-          <div className="lab-kicker"><span aria-hidden="true">03</span>Neural monolith</div>
+          <div className="lab-kicker"><span aria-hidden="true">03</span>Neural Cathedral</div>
           <h1 id="lab-title">Local AI Lab</h1>
           <p>Run AI on your own hardware. <span>Learn how it works.</span></p>
           <div className="lab-actions">

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import Logo from "../Logo";
+import Logo, { SITE_VERSION } from "../Logo";
 import { installHighlights } from "./highlights";
 import LiveClock from "../LiveClock";
 
@@ -101,10 +101,9 @@ export default function Navigation({ section }: { section?: string }) {
         >
           <Logo size={38} />
           HOWTOUSEMY<b>AI</b>
-          <em>V3</em>
+          <em>{SITE_VERSION}</em>
         </Link>
 
-        {section ? (
           <button type="button" className="quick-find" aria-label="Search the site"
             onClick={() => window.dispatchEvent(new Event("open-cmdk"))}>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
@@ -112,7 +111,6 @@ export default function Navigation({ section }: { section?: string }) {
             </svg>
             Search <kbd>⌘ K</kbd>
           </button>
-        ) : null}
         <LiveClock compact />
       </header>
       {open && (

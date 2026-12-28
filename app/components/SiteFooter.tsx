@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Logo from "./Logo";
+import Logo, { SITE_VERSION } from "./Logo";
 import { TOOLS } from "@/lib/tools";
 
 const CATEGORIES = new Set(TOOLS.map((t) => t.category)).size;
@@ -36,7 +36,7 @@ export default function SiteFooter({ textures = false }: { textures?: boolean })
           <Link prefetch={false} href="/disclosure">Affiliate disclosure</Link>
         </div>
         <div className="v2-foot-brand">
-          <div className="v2-foot-logo"><Logo size={20} /><span>HOWTOUSEMYAI</span></div>
+          <div className="v2-foot-logo"><Logo size={20} /><span>HOWTOUSEMYAI</span><em>{SITE_VERSION}</em></div>
           <p className="v2-foot-mono"><span className="v2-tok">{TOOLS.length}</span> AI tools · <span className="v2-tok">{CATEGORIES}</span> categories</p>
           <p className="v2-foot-mono v2-foot-dim">© {new Date().getFullYear()} HowToUseMyAI. All rights reserved.</p>
           {textures && (

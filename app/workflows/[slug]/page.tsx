@@ -71,7 +71,7 @@ export default async function WorkflowDetailPage({ params }: { params: Promise<{
             <span className="v2-crumb-cur">{w.title.toUpperCase()}</span>
           </div>
           <div className="wf-head-top">
-            <span className="wf-head-ico">{w.icon}</span>
+            <span className="wf-head-ico">{String(WORKFLOWS.indexOf(w)+1).padStart(2,"0")}</span>
             <span className={`wf-diff ${DIFF_CLASS[w.difficulty]}`}>{w.difficulty}</span>
             <span className="wf-head-time">Estimate · {w.time}</span>
           </div>
@@ -96,7 +96,7 @@ export default async function WorkflowDetailPage({ params }: { params: Promise<{
         <div className="wf-chain">
           {w.steps.map((s, i) => (
             <span key={s.phase} className="wf-chain-step">
-              <span className="wf-chain-ico">{s.icon}</span>
+              <span className="wf-chain-ico">{String(i+1).padStart(2,"0")}</span>
               <span className="wf-chain-name">{s.phase}</span>
               {i < w.steps.length - 1 && <span className="wf-chain-arrow">→</span>}
             </span>
@@ -112,7 +112,6 @@ export default async function WorkflowDetailPage({ params }: { params: Promise<{
                 <i className="v2-cb v2-cb-tl" /><i className="v2-cb v2-cb-tr" /><i className="v2-cb v2-cb-bl" /><i className="v2-cb v2-cb-br" />
                 <div className="wf-step-rail">
                   <span className="wf-step-no">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="wf-step-ico">{s.icon}</span>
                 </div>
                 <div className="wf-step-body">
                   <div className="wf-step-head">
@@ -157,14 +156,14 @@ export default async function WorkflowDetailPage({ params }: { params: Promise<{
                 <Link key={o.slug} href={`/workflows/${o.slug}`} className="v2-panel wf-card">
                   <i className="v2-cb v2-cb-tl" /><i className="v2-cb v2-cb-tr" /><i className="v2-cb v2-cb-bl" /><i className="v2-cb v2-cb-br" />
                   <div className="wf-card-top">
-                    <span className="wf-card-ico">{o.icon}</span>
+                    <span className="wf-card-ico">{String(WORKFLOWS.indexOf(o)+1).padStart(2,"0")}</span>
                     <span className={`wf-diff ${DIFF_CLASS[o.difficulty]}`}>{o.difficulty}</span>
                   </div>
                   <h2 className="wf-card-title">{o.title}</h2>
                   <p className="wf-card-tagline">{o.tagline}</p>
                   <div className="wf-card-foot">
-                    <span className="wf-card-meta">⏱ {o.time}</span>
-                    <span className="wf-card-go">OPEN →</span>
+                    <span className="wf-card-meta">{o.time}</span>
+                    <span className="wf-card-go">View steps →</span>
                   </div>
                 </Link>
               ))}

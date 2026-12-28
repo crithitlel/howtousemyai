@@ -126,18 +126,3 @@ body:has(.lab-pause[data-paused=true]) .neural-logo * {animation-play-state:paus
 :is(.orbit,.interior-nav ~ *) :is(.v2-duel-top,.v2-cell-foot) {font-size:var(--text-label-size);letter-spacing:.07em;color:var(--text-meta)}
 .orbit :is(.v2-duel-vs,.v2-duel-link,.v2-duel-top span:first-child,.v2-cell:hover .v2-cell-go) {color:var(--text-accent)}
 .cmp-chip-x {color:var(--text-meta);font-size:13px}
-
-/* One continuous star field, with darker glass behind the controls. */
-.orbit > .orbit-nav:not(.interior-nav) header {
-  background:linear-gradient(90deg,#020816e6 0%,#020916ca 23%,#05132d70 45%,#05132d85 69%,#010918e8 94%);
-  backdrop-filter:none;
-}
-.orbit .orbit-stage > canvas {
-  top:calc(-1 * var(--bar));
-  height:calc(100% + var(--bar));
-}
-@media(max-width:700px) {
-  .orbit > .orbit-nav:not(.interior-nav) header {
-    background:linear-gradient(90deg,#020816cd,#03102bbf 56%,#05132d75 76%,#010918d6);
-  }
-}

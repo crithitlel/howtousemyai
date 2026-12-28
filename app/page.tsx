@@ -3,7 +3,7 @@ import HomeFX from "./components/HomeFX";
 import HeroSearch from "./components/HeroSearch";
 import Directory from "./components/Directory";
 import PinnedStrip from "./components/PinnedStrip";
-import Sky from "./components/v3/Sky";
+import NeuralScene from "./components/v3/NeuralScene";
 import Navigation from "./components/v3/Navigation";
 
 
@@ -13,10 +13,10 @@ export default function Home() {
       <HomeFX />
       <Navigation />
       <main className="orbit-stage" id="home">
-        <Sky />
+        <NeuralScene />
         <div className="orbit-focus">
-          <h1 className="sr-only">Find the right AI for your task</h1>
           <div className="orbit-sphere" aria-hidden="true" />
+          <h1>What do you want to do?</h1>
           <HeroSearch orbit />
           <nav className="orbit-actions" aria-label="Example tasks">
             {["Write a script", "Build an app", "Edit a photo"].map((task) => (

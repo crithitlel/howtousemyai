@@ -204,7 +204,7 @@ export default function HeroSearch({
             }}
             aria-label="What do you want to do?"
             placeholder={
-              orbit ? "What do you want to do?" : ph || "Describe your task…"
+              orbit ? "Describe a task or search AI tools" : ph || "Describe your task…"
             }
             enterKeyHint="search"
             aria-autocomplete="list"
