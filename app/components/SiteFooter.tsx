@@ -21,16 +21,16 @@ export default function SiteFooter({ textures = false }: { textures?: boolean })
           <Link prefetch={false} href="/lab">Local AI Lab</Link>
           <Link prefetch={false} href="/workflows">Workflows</Link>
           <Link prefetch={false} href="/compare">Compare</Link>
-          <Link prefetch={false} href="/free">Free</Link>
-          <Link prefetch={false} href="/best-ai-for">Use Cases</Link>
+          <Link prefetch={false} href="/free">Free tools</Link>
+          <Link prefetch={false} href="/best-ai-for">Use cases</Link>
           <Link prefetch={false} href="/prompts">Prompts</Link>
           <Link prefetch={false} href="/glossary">Glossary</Link>
-          <Link prefetch={false} href="/calculator">Cost Calculator</Link>
+          <Link prefetch={false} href="/calculator">Calculator</Link>
         </div>
         <div className="v2-foot-col">
           <span className="v2-foot-h">Company</span>
           <Link prefetch={false} href="/about">About</Link>
-          <Link prefetch={false} href="/submit">Submit</Link>
+          <Link prefetch={false} href="/submit">Submit a tool</Link>
           <Link prefetch={false} href="/privacy">Privacy</Link>
           <Link prefetch={false} href="/terms">Terms</Link>
           <Link prefetch={false} href="/disclosure">Affiliate disclosure</Link>

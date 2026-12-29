@@ -16,7 +16,7 @@ export default function CommandPaletteLauncher() {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setOpen((o) => !o);
+        if (!document.querySelector("dialog[open]")) setOpen((o) => !o);
       } else if (e.key === "Escape") {
         setOpen(false);
       }

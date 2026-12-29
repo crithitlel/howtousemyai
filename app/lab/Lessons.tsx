@@ -1,3 +1,4 @@
+import ExternalArrow from "@/app/components/ExternalArrow";
 import { useState } from "react";
 import { Command } from "./Command";
 import Practice from "./Practice";
@@ -160,7 +161,7 @@ export function Lessons({track,lesson}:Props){
       <Command text="ollama list"/><Command text="ollama run MODEL_TAG"/>
       <p>In a second terminal, check the loaded model and processor split. When finished, enter <code>/bye</code> in the chat and use <code>ollama stop MODEL_TAG</code> to release it.</p>
       <Command text="ollama ps"/>
-      <p><a href="https://docs.ollama.com/cli">Command reference ↗</a> &nbsp; <a href="https://docs.ollama.com/context-length">Context settings ↗</a></p>
+      <p><a href="https://docs.ollama.com/cli">Command reference <ExternalArrow /></a> &nbsp; <a href="https://docs.ollama.com/context-length">Context settings <ExternalArrow /></a></p>
     </details>
     <p>For an <a href="https://lmstudio.ai/docs/app/offline">offline check</a>, finish the downloads, disable remote tools, disconnect from the network and try the fictional note below. Review sync, logging and storage settings before using private documents.</p>
     <h4>04 &nbsp; Check the reply</h4>

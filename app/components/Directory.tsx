@@ -48,6 +48,20 @@ function TaskGlyph({index}:{index:number}){
   return <svg className="task-glyph" viewBox="0 0 24 24" aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d={glyphs[index]}/></svg>;
 }
 
+// A small cross-section of the hero's fibers, unique to each task.
+function SignalTrace({index}:{index:number}){
+  const peaks=[-19,13,-12,16,-16,10,-18,14];
+  const i=index%peaks.length, node=46+((i*37)%111);
+  return <svg className="signal-trace" viewBox="0 0 200 32" preserveAspectRatio="none" aria-hidden="true">
+    {[-2,-1,0,1,2].map(j=><path key={j}
+      d={`M0 ${16+j*2} C${node*.35} ${16+j*2} ${node*.62} ${16+peaks[i]+j*4} ${node} 16 S${node+(200-node)*.55} ${16+j*3} 200 ${16-j*2}`}
+      fill="none" stroke={j===0?"#71baff":"#3087ff"} strokeWidth={j===0?1:.7}
+      opacity={j===0?.92:.52} vectorEffect="non-scaling-stroke"/>)}
+    <circle cx={node} cy="16" r="4" fill="#097cff" opacity=".38"/>
+    <circle cx={node} cy="16" r="1.6" fill="#d9f4ff"/>
+  </svg>;
+}
+
 const INDEX = [
   { label: "Writing", slug: "writing", n: TOOLS.filter(t=>t.category === "Writing").length },
   { label: "Coding", slug: "coding", n: TOOLS.filter(t=>t.category === "Coding").length },
@@ -124,14 +138,7 @@ export default function Directory({ textures = true }: { textures?: boolean }) {
             <span className="v2-cell-lede">
               Turn notes into a first draft, tighten a paragraph, or edit a long document.
             </span>
-            <span className="v2-cell-bars" aria-hidden="true">
-              {Array.from({ length: 10 }).map((_, b) => (
-                <i
-                  key={b}
-                  className={b < Math.round(INDEX[0].n / 2.2) ? "on" : ""}
-                />
-              ))}
-            </span>
+            <SignalTrace index={0}/>
             <span className="v2-cell-foot">
               <span>{INDEX[0].n} TOOLS</span>
               <span className="v2-cell-go">Explore →</span>
@@ -155,14 +162,7 @@ export default function Directory({ textures = true }: { textures?: boolean }) {
                 <TaskGlyph index={i+1}/>
               </span>
               <span className="v2-cell-name">{c.label}</span>
-              <span className="v2-cell-bars" aria-hidden="true">
-                {Array.from({ length: 10 }).map((_, b) => (
-                  <i
-                    key={b}
-                    className={b < Math.round(c.n / 2.2) ? "on" : ""}
-                  />
-                ))}
-              </span>
+              <SignalTrace index={i+1}/>
               <span className="v2-cell-foot">
                 <span>{c.n} TOOLS</span>
                 <span className="v2-cell-go">Explore →</span>

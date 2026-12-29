@@ -1,3 +1,4 @@
+import ExternalArrow from "@/app/components/ExternalArrow";
 import Link from "next/link";
 import { TOOLS, slugify as libSlugify } from "@/lib/tools";
 import { relatedByName, tagsForTool, tagLabel } from "@/lib/tags";
@@ -196,7 +197,7 @@ export function ToolProfile({ slug }: { slug: string }) {
             rel="sponsored noopener noreferrer"
             className="dossier-launch dossier-launch-hero"
           >
-            ▸ Visit {tool.name} ↗
+            Visit {tool.name} <ExternalArrow />
           </a>
 
           <DossierActions name={tool.name} />
@@ -293,7 +294,7 @@ export function ToolProfile({ slug }: { slug: string }) {
           rel="sponsored noopener noreferrer"
           className="dossier-launch"
         >
-          ▸ Visit {tool.name}
+          Visit {tool.name}
         </a>
       </div>
 

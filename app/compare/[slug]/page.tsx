@@ -1,3 +1,4 @@
+import ExternalArrow from "@/app/components/ExternalArrow";
 import FaviconImg from "../../components/FaviconImg";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -1015,7 +1016,7 @@ export default async function ComparePage({ params }: { params: Promise<{ slug: 
 
                 {tool.priceUrl ? (
                   <a href={tool.priceUrl} target="_blank" rel="noopener noreferrer" className="v2-vs-price">
-                    {tool.priceLabel} ↗
+                    {tool.priceLabel} <ExternalArrow />
                   </a>
                 ) : (
                   <span className="v2-vs-price">{tool.priceLabel}</span>

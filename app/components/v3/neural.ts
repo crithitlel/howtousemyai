@@ -88,17 +88,24 @@ export function createNetwork(){
   edgeLight.addColorStop(1,"#184eff00");
   ctx.fillStyle=edgeLight;
   ctx.fillRect(0,0,768,768);
-  const ruby=document.createElement("canvas");
-  ruby.width=ruby.height=64;
-  const ink=ruby.getContext("2d")!;
-  const rubyGlow=ink.createRadialGradient(32,32,0,32,32,32);
-  rubyGlow.addColorStop(0,"#fff2f3");
-  rubyGlow.addColorStop(.095,"#ff91a1");
-  rubyGlow.addColorStop(.16,"#ff163c");
-  rubyGlow.addColorStop(.32,"#fb052c9a");
-  rubyGlow.addColorStop(1,"#dd002100");
-  ink.fillStyle=rubyGlow;
-  ink.fillRect(0,0,64,64);
+  function accent(colors:string[]){
+    const sprite=document.createElement("canvas");
+    sprite.width=sprite.height=64;
+    const ink=sprite.getContext("2d")!;
+    const glow=ink.createRadialGradient(32,32,0,32,32,32);
+    [0,.095,.16,.32,1].forEach((stop,i)=>glow.addColorStop(stop,colors[i]));
+    ink.fillStyle=glow;
+    ink.fillRect(0,0,64,64);
+    return sprite;
+  }
+  const ruby=accent(["#fff2f3","#ff91a1","#ff163c","#fb052c9a","#dd002100"]);
+  const emerald=accent(["#f4fff5","#adffc2","#43fa79","#0de85185","#09c44000"]);
+  // Separate clocks, with a quiet interval between trips. Keep the same
+  // route throughout a trip, even after a pause or a viewport change.
+  const tracks=Array.from({length:7},(_,k)=>({
+    period:5.8+random()*4.9, offset:(k*.369+random()*.14)%1,
+    seed:random(), reverse:k%2===1
+  }));
   let pulse=-20;
   function render(c:Brush,cx:number,cy:number,r:number,t:number,px:number,py:number,quality=1){
     if(r<1) return;
@@ -311,28 +318,36 @@ export function createNetwork(){
       if(i%629===0) glint(p.x,p.y,(5+8*hot)*scale,brightness*1.22);
       else glow(p.x,p.y,scale*(2.3+5*p.light+hot*1.8),brightness,point);
     }
-    // Tiny ruby impulses on the near side, composited in normal
+    // Small accent impulses on the near side, composited in normal
     // mode to keep their color even when they cross bright blue grains.
     if(settled){
       c.globalCompositeOperation="source-over";
       for(let k=0;k<7;k++){
-        const phase=(t*.115+k*.369)%1;
-        const u=steps*(.12+.76*phase);
-        const j=Math.floor(u), offset=k*3*(steps+1)+j;
+        const track=tracks[k];
+        const clock=t/track.period+track.offset, trip=Math.floor(clock);
+        const variation=(track.seed+trip*.618033989)%1;
+        const phase=(clock-trip)/(.74+.23*variation);
+        if(phase>=1)continue;
+        const backward=track.reverse!==(variation<.24);
+        const progress=phase-.065*sin(turn*phase);
+        const u=steps*(.12+.76*(backward?1-progress:progress));
+        const branch=Math.floor(variation*3);
+        const j=Math.floor(u), offset=(k*3+branch)*(steps+1)+j;
+        const isGreen=k===2; // Only one strand carries green, even when paths converge.
         const a=fibers[offset], b=fibers[offset+1];
         const alpha=settled*ease(.04,.38,a.z)*ease(0,.16,phase)*ease(1,.84,phase);
         if(alpha<.01) continue;
         const x=mix(a.x,b.x,u-j),y=mix(a.y,b.y,u-j);
-        c.strokeStyle="#ff3154";
+        c.strokeStyle=isGreen?"#51f884":"#ff3154";
         c.lineWidth=1.2*scale;
         c.beginPath();c.moveTo(x,y);
         for(let m=0;m<3;m++){
-          const v=fibers[offset-m];
+          const v=fibers[backward?offset+1+m:offset-m];
           c.lineTo(v.x,v.y);
         }
         c.globalAlpha=.78*alpha;
         c.stroke();
-        glow(x,y,scale*(14+signal*5),alpha,ruby);
+        glow(x,y,scale*(14+signal*5),alpha*(isGreen?.88:1),isGreen?emerald:ruby);
       }
       c.globalCompositeOperation="lighter";
     }

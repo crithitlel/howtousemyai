@@ -63,7 +63,8 @@ export default function HeroSearch({
       (viewport?.offsetTop ?? 0) -
       r.bottom -
       18;
-    const above = r.top - (viewport?.offsetTop ?? 0) - 18;
+    const bar = document.querySelector(".orbit-nav header")?.getBoundingClientRect().bottom ?? 0;
+    const above = r.top - Math.max(viewport?.offsetTop ?? 0,bar) - 18;
     const flip = below < 190 && above > below;
     setSugRect({
       left: r.left,
@@ -116,10 +117,12 @@ export default function HeroSearch({
     window.addEventListener("scroll", on, true);
     window.addEventListener("resize", on);
     window.visualViewport?.addEventListener("resize", on);
+    window.visualViewport?.addEventListener("scroll", on);
     return () => {
       window.removeEventListener("scroll", on, true);
       window.removeEventListener("resize", on);
       window.visualViewport?.removeEventListener("resize", on);
+      window.visualViewport?.removeEventListener("scroll", on);
     };
   }, [sugOpen]);
 

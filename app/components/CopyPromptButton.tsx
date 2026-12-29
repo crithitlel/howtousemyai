@@ -25,7 +25,7 @@ export default function CopyPromptButton({ text,literal=false }: { text: string;
       className={`v2-copybtn${copied ? " is-copied" : ""}`}
       aria-live="polite" aria-label={failed ? "Select the text and copy manually" : copied ? "Copied" : "Copy prompt"}
     >
-      {failed ? "SELECT TEXT TO COPY" : copied ? "COPIED ✓" : "COPY"}
+      {failed ? "Select text to copy" : copied ? "Copied ✓" : "Copy"}
     </button>
   );
 }

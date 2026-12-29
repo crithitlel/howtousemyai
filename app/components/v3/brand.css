@@ -5,6 +5,14 @@
 @media(prefers-reduced-motion:no-preference) {
   .neural-core {animation:neural-spin 23s linear infinite}
   .neural-signal {animation:neural-sweep 4.8s linear infinite}
+  /* One short green pass every four sweeps, only on the second loop. */
+  .neural-logo > g:first-child > g:last-child .neural-signal {
+    animation:neural-sweep 4.8s linear infinite, neural-accent 19.2s linear infinite;
+  }
+  @keyframes neural-accent {
+    0%,48%,68%,100% {stroke:#c0ecff}
+    51%,62% {stroke:#55f78b}
+  }
   @keyframes neural-spin {to{transform:rotate(360deg)}}
   @keyframes neural-sweep {0%{stroke-dashoffset:11;opacity:0} 9%,58%{opacity:1} 70%,100%{stroke-dashoffset:-100;opacity:0}}
 }
@@ -13,10 +21,16 @@ body:has(.lab-pause[data-paused=true]) .neural-logo * {animation-play-state:paus
 .orbit-nav header,.interior-nav[data-section="/lab"] header {
   padding:0 1.55vw 0 max(8px,2.44vw - 22px);
   gap:clamp(12px,1.25vw,24px);
-  background:#020917f7;border-bottom:1px solid #1172de;
+  background:transparent;border-bottom:1px solid #327ad08a;
   box-shadow:0 1px #145fd266;
 }
 .orbit-nav header:after {display:none}
+.orbit-nav:not(.interior-nav) header {
+  background:radial-gradient(ellipse 55% 220% at 50% 100%,#061c41,transparent),#020a1b;
+}
+.interior-nav:is([data-scrolled=true],:has([aria-expanded=true])) header {
+  background:#07142beb;backdrop-filter:blur(16px);
+}
 .orbit-nav .orbit-brand,.orbit .orbit-brand {
   margin-left:clamp(7px,1.12vw,22px);color:var(--wordmark);
   font:600 clamp(14px,1.14vw,19px)/1 var(--font-inter),sans-serif;letter-spacing:.285em;
@@ -39,6 +53,9 @@ body:has(.lab-pause[data-paused=true]) .neural-logo * {animation-play-state:paus
   .orbit-nav .quick-find {gap:8px}
 }
 @media(max-width:739px){
+  .interior-nav[data-section="/lab"][data-scrolled=false] header {
+    background:radial-gradient(ellipse 66% 170% at 50% 100%,#09275a,transparent),#020b20;
+  }
   .orbit-nav header,.interior-nav[data-section="/lab"] header {padding:0 8px;gap:5px}
   .orbit-nav .orbit-brand,.orbit .orbit-brand {margin-left:0;font-size:clamp(10px,3.12vw,13px);letter-spacing:.13em}
   .orbit-nav .orbit-brand em {margin-left:.55em;padding-left:.65em}
@@ -49,7 +66,7 @@ body:has(.lab-pause[data-paused=true]) .neural-logo * {animation-play-state:paus
 }
 @media(min-width:740px){
   .interior-nav[data-section="/lab"] header {
-    background:linear-gradient(90deg,#020917f7 30%,#03112a69 58%,#03112a1a 74%,#020917ed 84%);
+    background:linear-gradient(90deg,#02102bbb 28%,transparent 66%,#031334aa 92%);
     border:0;box-shadow:none;
   }
   .interior-nav[data-section="/lab"] header:after {

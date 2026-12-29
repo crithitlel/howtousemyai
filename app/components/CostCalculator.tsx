@@ -1,4 +1,5 @@
 "use client";
+import ExternalArrow from "@/app/components/ExternalArrow";
 import {useState} from "react";
 import {PRICED_TOOLS} from "@/lib/pricing";
 
@@ -31,7 +32,7 @@ export default function CostCalculator(){
         <select aria-label={name+" billing period"} value={bill.annual?"year":"month"} onChange={e=>setBills({...bills,[name]:{...bill,annual:e.target.value==="year"}})}>
           <option value="month">Monthly</option><option value="year">Yearly</option>
         </select>
-        <a href={PRICED_TOOLS.find(t=>t.name===name)?.pricingUrl} target="_blank" rel="noopener noreferrer">Check pricing ↗</a>
+        <a href={PRICED_TOOLS.find(t=>t.name===name)?.pricingUrl} target="_blank" rel="noopener noreferrer">Check pricing <ExternalArrow /></a>
         <button type="button" onClick={()=>toggle(name)} aria-label={"Remove "+name}>Remove</button>
       </li>)}
     </ul>}

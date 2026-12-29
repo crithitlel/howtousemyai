@@ -13,20 +13,20 @@ export default function DossierActions({ name }: { name: string }) {
       <button
         type="button"
         className={`dossier-act ${pinned ? "is-on" : ""}`}
-        onClick={() => togglePin(name)}
+        aria-pressed={pinned} onClick={() => togglePin(name)}
       >
         <span className="dossier-act-ico">{pinned ? "★" : "☆"}</span>
-        {pinned ? "PINNED" : "PIN TOOL"}
+        {pinned ? "Pinned" : "Pin"}
       </button>
       <button
         type="button"
         className={`dossier-act ${comparing ? "is-on" : ""}`}
-        onClick={() => toggleCompare(name)}
+        aria-pressed={comparing} onClick={() => toggleCompare(name)}
         disabled={!comparing && isFull}
         title={!comparing && isFull ? `Compare is full (${MAX_COMPARE} max)` : undefined}
       >
         <span className="dossier-act-ico">⇄</span>
-        {comparing ? "IN COMPARE" : "ADD TO COMPARE"}
+        {comparing ? "Added" : "Compare"}
       </button>
     </div>
   );

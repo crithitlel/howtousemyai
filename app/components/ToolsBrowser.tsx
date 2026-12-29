@@ -40,61 +40,35 @@ const Card = memo(function Card({
   onTogglePin: (name: string) => void;
   onToggleCompare: (name: string) => void;
 }) {
-  const stop = (e: React.MouseEvent) => { e.preventDefault(); e.stopPropagation(); };
-
   return (
-    <Link
-      href={`/tools/${slugify(tool.name)}`}
-      className="tcard glass-card flex flex-col border border-[#233150] rounded-xl p-3.5 group"
-    >
-      <i className="v2-cb v2-cb-tl" /><i className="v2-cb v2-cb-tr" /><i className="v2-cb v2-cb-bl" /><i className="v2-cb v2-cb-br" />
-      <div className="flex items-start gap-3">
+    <article className="tcard directory-card">
+      <div className="directory-title">
         <BrandMark tool={tool} size={36} />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5 mb-0.5">
-            <span className="text-sm font-semibold text-[#e9eef8] group-hover:text-[#4da3ff] transition-colors truncate">
-              {tool.name}
-            </span>
-            {tool.isFeatured && (
-              <span className="text-[11px] font-bold bg-[#142a4d] text-[var(--text-accent)] rounded-full px-1.5 py-0.5 flex-shrink-0">Top</span>
-            )}
-            {/* pin / compare controls */}
-            <span className="tcard-tools ml-auto flex items-center gap-1 flex-shrink-0">
-              <button
-                type="button"
-                className={`tcard-cmp ${comparing ? "is-on" : ""}`}
-                onClick={(e) => { stop(e); onToggleCompare(tool.name); }}
-                disabled={!comparing && isFull}
-                title={comparing ? "Remove from compare" : isFull ? `Compare is full (${MAX_COMPARE} max)` : "Add to compare"}
-                aria-pressed={comparing} aria-label={"Compare " + tool.name}
-              >⇄</button>
-              <button
-                type="button"
-                className={`tcard-pin ${pinned ? "is-on" : ""}`}
-                onClick={(e) => { stop(e); onTogglePin(tool.name); }}
-                title={pinned ? "Unpin tool" : "Pin tool"}
-                aria-pressed={pinned} aria-label={"Pin " + tool.name}
-              >{pinned ? "★" : "☆"}</button>
-            </span>
-          </div>
-          <p className="text-xs text-[#93a4c3] leading-snug ">{tool.description}</p>
-          <div className="flex items-center justify-between mt-1.5">
-            <span className={`v2-pill v2-pill-${tool.pricing.toLowerCase()}`}>
-              {tool.pricing.toUpperCase()}
-            </span>
-            <span className="tcard-go">View →</span>
-          </div>
-        </div>
+        <h3><Link href={`/tools/${slugify(tool.name)}`}>{tool.name}</Link></h3>
       </div>
-      {/* hover telemetry readout — real capability tags, not a fabricated metric */}
-      <div className="tcard-readout">
-        <span className="tcard-ro-k">CATEGORY</span>
-        <span className="tcard-ro-v">{tool.category}</span>
-        {tagsForTool(tool.name).filter((t) => CAP_TAG_IDS.includes(t)).slice(0, 2).map((t) => (
-          <span key={t} className="tcard-ro-tag">{tagLabel(t)}</span>
-        ))}
+      <p>{tool.description}</p>
+      <div className="directory-bottom">
+        <span className={`v2-pill v2-pill-${tool.pricing.toLowerCase()}`}>{tool.pricing}</span>
+        {tool.isFeatured && <span className="directory-pick">Top pick</span>}
+        <span className="tcard-tools ml-auto flex items-center gap-1 flex-shrink-0">
+          <button
+            type="button"
+            className={`tcard-cmp ${comparing ? "is-on" : ""}`}
+            onClick={() => onToggleCompare(tool.name)}
+            disabled={!comparing && isFull}
+            title={comparing ? "Remove from compare" : isFull ? `Compare is full (${MAX_COMPARE} max)` : "Add to compare"}
+            aria-pressed={comparing} aria-label={"Compare " + tool.name}
+          ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-4-4m5 12H4l4 4"/></svg></button>
+          <button
+            type="button"
+            className={`tcard-pin ${pinned ? "is-on" : ""}`}
+            onClick={() => onTogglePin(tool.name)}
+            title={pinned ? "Unpin tool" : "Pin tool"}
+            aria-pressed={pinned} aria-label={"Pin " + tool.name}
+          ><svg viewBox="0 0 24 24" aria-hidden="true"><path fill={pinned?"currentColor":"none"} d="m12 2 3.1 6.4 7 .9-5.1 5 1.25 7-6.25-3.4-6.25 3.4 1.25-7-5.1-5 7-.9Z"/></svg></button>
+        </span>
       </div>
-    </Link>
+    </article>
   );
 });
 
@@ -216,7 +190,7 @@ export default function ToolsBrowser() {
                     <span className="v2-catbar-rule" />
                     <span className="v2-catbar-count">{String(catTools.length).padStart(2, "0")} TOOLS</span>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <div className="directory-grid">
                     {catTools.map((tool) => (
                       <Card
                         key={tool.name}
@@ -234,7 +208,7 @@ export default function ToolsBrowser() {
             })}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="directory-grid">
           {filtered.map((tool) => (
             <Card
               key={tool.name}

@@ -1,3 +1,4 @@
+import ExternalArrow from "@/app/components/ExternalArrow";
 import FaviconImg from "../../components/FaviconImg";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -687,7 +688,7 @@ export default async function BestAIForPage({ params }: { params: Promise<{ "use
                       className="v2-trow-why"
                       style={{ color: "var(--v2-dim)" }}
                     >
-                      VISIT SITE <i>↗</i>
+                      Visit site <ExternalArrow />
                     </a>
                   </div>
                 </div>

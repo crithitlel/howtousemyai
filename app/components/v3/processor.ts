@@ -1,13 +1,13 @@
 import {seeded, line, haze, ramp, sin, PI, type Pen, type XY, type Lamp} from "./optics";
 
-type Path={wire?:{line:Path2D;main:boolean;start:number};points:XY[];speed:number;offset:number;power:number;red:boolean};
+type Path={wire?:{line:Path2D;main:boolean;start:number};points:XY[];speed:number;offset:number;power:number;red:boolean|"green"};
 type Blade={x:number;y:number;w:number;h:number;side:number};
 export function processor(c:Pen,w:number,h:number,d:number,lab:boolean,cx:number,cy:number,r:number,lamp:Lamp){
   const small=w<740, random=seeded(8913), k=Math.min(1.65,Math.max(.55,Math.min(w/1450,h/760)));
   const horizon=h*(lab?.655:small?.445:.54);
   const axis=lab&&!small?w*.666:w*.5;
   const paths:Path[]=[];
-  function signal(points:XY[],power=1,red=false,wire?:Path["wire"]){
+  function signal(points:XY[],power=1,red:boolean|"green"=false,wire?:Path["wire"]){
     paths.push({points,power,red,wire,speed:.09+.19*random(),offset:random()});
   }
   c.setTransform(d,0,0,d,0,0);
@@ -45,10 +45,19 @@ export function processor(c:Pen,w:number,h:number,d:number,lab:boolean,cx:number
       plates.push({x:axis+pitch*j,y:base,w:pitch*(level===0?.7:.62),h:h*([.73,.58,.46,.35][level]),side:j>0?-1:1});
     }
   }else{
-    for(const side of [-1,1])for(let i=small?5:9;i>=0;i--){
+    // Keep the inner glass edge clear of the measured orb, including its halo.
+    const narrow=small||r>.18*w;
+    const depth=small?3:narrow?5:9;
+    const clearance=r/.98+w*(small?.06:.066);
+    for(const side of [-1,1])for(let i=depth;i>=0;i--){
       const z=1/(1+i*.181), dist=(small?.285:.381)*w*z;
       const height=z*h*(small?.365:.67);
-      plates.push({x:axis+side*(w*(small?.19:.111)+dist*.89),y:horizon+h*(small?.056:.15)*z,w:w*(small?.082:.074)*z*z,h:height,side:-side});
+      const width=w*(small?.052:.074)*z*z;
+      const nominal=w*(small?.19:.111)+dist*.89;
+      const inner=Math.max(clearance,w*(small?.367:.258));
+      const edge=inner+(w*(small?.455:.46)-inner)*(1-i/depth)*z;
+      const distance=narrow?edge+width/2:nominal;
+      plates.push({x:axis+side*distance,y:horizon+h*(small?.056:.15)*z,w:width,h:height,side:-side});
     }
   }
   // Use the same drawing in the reflector, compressed and scattered on the floor.
@@ -159,7 +168,7 @@ export function processor(c:Pen,w:number,h:number,d:number,lab:boolean,cx:number
   }
   for(const b of plates)blade(b);
   c.drawImage(backing,0,0,w,h);
-  function cable(a:XY,b:XY,sag:number,weight:number,red=false){
+  function cable(a:XY,b:XY,sag:number,weight:number,red:boolean|"green"=false){
     const bend=(b[0]-a[0]), bendY=b[1]-a[1];
     const path:XY[]=[];
     for(let i=0;i<=56;i++){
@@ -167,7 +176,7 @@ export function processor(c:Pen,w:number,h:number,d:number,lab:boolean,cx:number
       path.push([a[0]+bend*f,a[1]+bendY*f*f*(3-2*f)+sag*sin(f*PI)*(1-.45*sin(2*f*PI))]);
     }
     line(c,path,"#064fff42",weight*5);
-    line(c,path,red?"#ff375255":weight>1?"#acdeff":"#499affcc",weight);
+    line(c,path,red==="green"?"#499affcc":red?"#ff375255":weight>1?"#acdeff":"#499affcc",weight);
     signal(path,weight,red);
   }
   if(lab){
@@ -178,10 +187,10 @@ export function processor(c:Pen,w:number,h:number,d:number,lab:boolean,cx:number
         const p:XY=[a.x+(random()-.5)*a.w*.7,a.y-a.h*u];
         const q:XY=[b.x+(random()-.5)*b.w*.7,b.y-b.h*v];
         const red=(i===0||i===3||i===5||i===2||i===4)&&j===1;
-        cable(p,q,(random()-.78)*h*.128,k*(.5+random()*.84));
+        cable(p,q,(random()-.78)*h*.128,k*(.5+random()*.84),i===3&&j===3?"green":false);
         for(const [x,y] of [p,q]){
           line(c,[[x,y],[x,a.y]],"#5fafff66",k*.7);
-          lamp(c,x,y,k*(red?22+random()*2:5+random()*13),red&&x===p[0]);
+          lamp(c,x,y,k*(red?22+random()*2:5+random()*13),red&&x===p[0]?(i===3?"green":true):false);
         }
       }
     }

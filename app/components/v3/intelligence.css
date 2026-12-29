@@ -18,7 +18,7 @@
   width:clamp(610px,54vw,990px);max-width:90%;text-align:center;
 }
 .orbit .orbit-sphere {
-  width:min(49svh,31vw,570px);bottom:calc(100% + 2.9svh);
+  width:min(49svh,calc(54.1svh - var(--bar) * .57 - 20px),31vw,570px);bottom:calc(100% + 2.9svh);
   aspect-ratio:1;height:auto;left:50%;transform:translateX(-50%);
 }
 .orbit .orbit-focus h1 {
@@ -67,7 +67,7 @@
   .lab .lab-intro h1 {font-size:clamp(36px,10.7vw,54px)}
   .lab .lab-actions {gap:20px}
   .orbit .orbit-focus {width:min(91vw,520px);max-width:none;top:53%}
-  .orbit .orbit-sphere {width:min(43svh,65vw);bottom:calc(100% + 4.4svh)}
+  .orbit .orbit-sphere {width:min(43svh,65vw,390px);bottom:calc(100% + 4.4svh)}
   .orbit .orbit-focus h1 {font-size:clamp(21px,6.4vw,32px);margin-bottom:2.6svh}
   .orbit .orbit-focus .v2-console-row {padding-left:3.2%;padding-right:1.3%}
   .orbit .orbit-focus .v2-console-row>svg {width:18px}
@@ -78,8 +78,11 @@
   .orbit .orbit-actions a:before {display:block}
 }
 @media(min-width:740px) and (max-aspect-ratio: 6/5) {
-  .orbit .orbit-sphere {width:min(47svh,44vw)}
-  .orbit .orbit-focus {top:54%}
+  .orbit .orbit-sphere {width:min(47svh,clamp(44vw,390px,50vw))}
+  .orbit .orbit-focus {top:54%;width:clamp(590px,70vw,760px)}
+  .orbit .orbit-focus h1 {font-size:clamp(27px,3.65vw,38px)}
+  .orbit .orbit-focus input {font-size:clamp(16px,2.15vw,20px)}
+  .orbit .orbit-actions {font-size:clamp(14px,1.9vw,17px)}
 }
 @media(max-width:739px) {
   .orbit-nav .orbit-brand {letter-spacing:.12em}
@@ -87,7 +90,7 @@
 
 @media(max-height:560px) {
   .orbit .orbit-focus {top:49%}
-  .orbit .orbit-sphere {width:min(37svh,46vw)}
+  .orbit .orbit-sphere {width:min(36svh,46vw);bottom:calc(100% + 2.8svh)}
   .orbit .orbit-focus h1 {font-size:22px;margin-bottom:10px}
   .orbit .orbit-actions {margin-top:6px}
   .orbit .orbit-actions a {flex-direction:row;gap:6px;min-height:40px}
@@ -133,4 +136,21 @@
 @media(max-width:739px) {
   .site-frame :is(.catalog-controls,.v2-page) :is(input,select,textarea) {font-size:16px}
   .site-frame .v2-page .v2-crumb {letter-spacing:.035em;overflow-wrap:anywhere}
+}
+
+/* Keep labels legible alongside the narrower glass panels. */
+@media (max-width:739px) {
+  .orbit .orbit-actions a {font-size:clamp(13px,3.65vw,16px);min-height:44px}
+  .orbit .orbit-focus input::placeholder {font-size:clamp(12px,3.65vw,16px)}
+}
+@media (pointer:coarse), (max-width:1024px) {
+  .site-frame .tcard .tcard-tools button, .scene-control.lab-pause,
+  .orbit-nav #orbit-menu, .orbit-nav .quick-find {min-width:44px;min-height:44px}
+  .site-frame .v2-foot-col a {display:flex;align-items:center;min-height:44px;padding-block:4px}
+  .site-frame .v2-foot-col {row-gap:0}
+}
+@media (any-pointer:coarse) {
+  .site-frame .v2-page :is(.catalog-controls input,.v2-select,.catalog-controls select,.v2-input,textarea) {
+    font-size:16px;
+  }
 }

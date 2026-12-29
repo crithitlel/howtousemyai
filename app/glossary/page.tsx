@@ -20,10 +20,9 @@ export default function GlossaryIndex() {
           <Link href="/">HOME</Link> <span className="v2-crumb-sep">{"//"}</span> <span>GLOSSARY</span>
         </nav>
 
-        <h1 className="v2-pagetitle">AI Glossary</h1>
+        <h1 className="v2-pagetitle">AI glossary</h1>
         <p className="v2-pageintro">
-          Plain-English definitions for the jargon you hit reading AI tool docs and articles —
-          no circular definitions, no unexplained acronyms. {GLOSSARY.length} terms and counting.
+          Look up {GLOSSARY.length} terms you’ll see in model descriptions, tool settings and developer guides.
         </p>
 
         {GLOSSARY_CATEGORIES.map((cat) => (
@@ -34,7 +33,7 @@ export default function GlossaryIndex() {
                 <Link key={g.slug} href={`/glossary/${g.slug}`} className="v2-promptcard v2-panel">
                   <h2>{g.term}</h2>
                   <p>{g.shortDef}</p>
-                  <span className="v2-trow-why"><i>▸</i> READ DEFINITION</span>
+                  <span className="v2-trow-why">Read definition →</span>
                 </Link>
               ))}
             </div>

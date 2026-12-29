@@ -9,6 +9,7 @@ import "./lab/lab.css";
 import "./components/v3/brand.css";
 import "./components/v3/finish.css";
 import "./components/v3/intelligence.css";
+import "./components/v3/refinement.css";
 import CommandPaletteLauncher from "./components/CommandPaletteLauncher";
 import CompareTray from "./components/CompareTray";
 import { Analytics } from "@vercel/analytics/next";

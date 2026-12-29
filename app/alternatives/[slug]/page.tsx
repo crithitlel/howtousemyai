@@ -1,3 +1,4 @@
+import ExternalArrow from "@/app/components/ExternalArrow";
 import FaviconImg from "../../components/FaviconImg";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -184,7 +185,7 @@ export default async function AlternativesPage({
                       rel="noopener noreferrer sponsored"
                       className="v2-visitchip"
                     >
-                      VISIT SITE <i>↗</i>
+                      Visit site <ExternalArrow />
                     </a>
                   </div>
                 </div>

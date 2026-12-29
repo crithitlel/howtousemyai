@@ -1,5 +1,6 @@
 "use client";
 
+import ExternalArrow from "@/app/components/ExternalArrow";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Suspense, useState } from "react";
 import Link from "next/link";
@@ -311,7 +312,7 @@ function RecommendResults() {
                   </details>}
                   <div className="match-links">
                     <Link href={`/tools/${toolSlug}`}>View guide →</Link>
-                    <a href={getToolUrl(tool.name, tool.url)} target="_blank" rel="noopener noreferrer">Visit {tool.name} ↗︎</a>
+                    <a href={getToolUrl(tool.name, tool.url)} target="_blank" rel="noopener noreferrer">Visit {tool.name} <ExternalArrow /></a>
                   </div>
                 </div>
               </article>
