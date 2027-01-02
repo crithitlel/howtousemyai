@@ -34,6 +34,7 @@ function ToolsIndexFallback() {
 }
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/tools" },
   title: "All AI Tools Directory — HowToUseMyAI",
   description: `Browse ${TOOLS.length}+ AI tools across writing, coding, image generation, video, music, research, productivity, and more. Free, freemium, and paid options.`,
   openGraph: {

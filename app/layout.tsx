@@ -10,6 +10,7 @@ import "./components/v3/brand.css";
 import "./components/v3/finish.css";
 import "./components/v3/intelligence.css";
 import "./components/v3/refinement.css";
+import "./components/v3/v81.css";
 import CommandPaletteLauncher from "./components/CommandPaletteLauncher";
 import CompareTray from "./components/CompareTray";
 import { Analytics } from "@vercel/analytics/next";
@@ -39,7 +40,6 @@ const chakraPetch = Chakra_Petch({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://howtousemyai.com"),
-  alternates: { canonical: "/" },
   title: `HowToUseMyAI ${SITE_VERSION} | Find AI tools by task`,
   description: "Describe what you want to accomplish and instantly find the best AI tool for the job — with step-by-step instructions to get started.",
   openGraph: {

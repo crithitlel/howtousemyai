@@ -922,6 +922,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const title = `${t1.name} vs ${t2.name} — Which is Better?`;
   const description = `${t1.name} vs ${t2.name}: a complete side-by-side comparison of features, pricing, pros and cons. Find out which is best for your use case.`;
   return {
+    alternates: { canonical: `/compare/${slug}` },
     title,
     description,
     openGraph: { title, description, type: "website" },
@@ -986,9 +987,9 @@ export default async function ComparePage({ params }: { params: Promise<{ slug: 
         <div className="v2-pagehead">
           <div className="v2-crumb">
             <Link href="/">HOME</Link>
-            <i>//</i>
+            <i aria-hidden="true">{"//"}</i>
             <Link href="/compare">COMPARE</Link>
-            <i>//</i>
+            <i aria-hidden="true">{"//"}</i>
             <span className="v2-crumb-cur">{tool1.name} VS {tool2.name}</span>
           </div>
           <h1 className="v2-pagetitle">{tool1.name} <span className="v2-tred">VS</span> {tool2.name}</h1>

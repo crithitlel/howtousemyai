@@ -35,25 +35,29 @@ export default function SystemBackdrop() {
 
   // populate procedural decoration once on the client
   useEffect(() => {
-    setNodes(
-      Array.from({ length: 30 }, () => ({
-        x: Math.random() * 100,
-        y: Math.random() * 100,
-        s: 0.6 + Math.random() * 1.6,
-        dur: 4 + Math.random() * 6,
-        delay: Math.random() * 8,
-        depth: 0.25 + Math.random() * 0.85,
-      }))
-    );
-    setStreams(
-      Array.from({ length: 11 }, () => ({
-        x: Math.random() * 100,
-        dur: 7 + Math.random() * 9,
-        delay: Math.random() * 12,
-        len: 60 + Math.random() * 120,
-        red: Math.random() < 0.22,
-      }))
-    );
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const frame = requestAnimationFrame(() => {
+      setNodes(
+        Array.from({ length: 30 }, () => ({
+          x: Math.random() * 100,
+          y: Math.random() * 100,
+          s: 0.6 + Math.random() * 1.6,
+          dur: 4 + Math.random() * 6,
+          delay: Math.random() * 8,
+          depth: 0.25 + Math.random() * 0.85,
+        }))
+      );
+      setStreams(
+        Array.from({ length: 11 }, () => ({
+          x: Math.random() * 100,
+          dur: 7 + Math.random() * 9,
+          delay: Math.random() * 12,
+          len: 60 + Math.random() * 120,
+          red: Math.random() < 0.22,
+        }))
+      );
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   // intelligent mouse interaction — environmental light + parallax (rAF throttled)

@@ -3,6 +3,7 @@ import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 
 export const metadata = {
+  alternates: { canonical: "/disclosure" },
   title: "Affiliate Disclosure — HowToUseMyAI",
   description:
     "How HowToUseMyAI uses affiliate links and why they never affect which tools we recommend.",
@@ -17,7 +18,7 @@ export default function DisclosurePage() {
         <div className="v2-pagehead">
           <div className="v2-crumb">
             <Link href="/">HOME</Link>
-            <i>//</i>
+            <i aria-hidden="true">{"//"}</i>
             <span className="v2-crumb-cur">DISCLOSURE</span>
           </div>
           <h1 className="v2-pagetitle">Affiliate disclosure</h1>

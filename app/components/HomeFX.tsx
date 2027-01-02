@@ -38,15 +38,5 @@ export default function HomeFX() {
     };
   }, []);
 
-  // scroll reveal
-  useEffect(() => {
-    const io = new IntersectionObserver(
-      (en) => en.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); } }),
-      { threshold: 0.1 }
-    );
-    document.querySelectorAll(".v2-reveal").forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-
   return null;
 }

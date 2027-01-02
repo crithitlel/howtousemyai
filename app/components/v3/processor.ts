@@ -4,39 +4,39 @@ type Path={wire?:{line:Path2D;main:boolean;start:number};points:XY[];speed:numbe
 type Blade={x:number;y:number;w:number;h:number;side:number};
 export function processor(c:Pen,w:number,h:number,d:number,lab:boolean,cx:number,cy:number,r:number,lamp:Lamp){
   const small=w<740, random=seeded(8913), k=Math.min(1.65,Math.max(.55,Math.min(w/1450,h/760)));
-  const horizon=h*(lab?.655:small?.445:.54);
+  const horizon=h*(lab?.655:small?.435:.472);
   const axis=lab&&!small?w*.666:w*.5;
   const paths:Path[]=[];
   function signal(points:XY[],power=1,red:boolean|"green"=false,wire?:Path["wire"]){
     paths.push({points,power,red,wire,speed:.09+.19*random(),offset:random()});
   }
   c.setTransform(d,0,0,d,0,0);
-  c.fillStyle="#010716";c.fillRect(0,0,w,h);
-  haze(c,axis,h*.37,w*.61,h*.95,"#03183b",.44);
-  haze(c,axis,h*.02,w*.33,h*.9,"#0c3b85",lab?.53:.13);
+  c.fillStyle=lab?"#010716":"#020811";c.fillRect(0,0,w,h);
+  haze(c,axis,h*.37,w*.61,h*.95,"#03183b",lab?.44:.08);
+  haze(c,axis,h*.02,w*.33,h*.9,"#0c3b85",lab?.53:.015);
   // Vertical bands of light refracted by distant panes.
   for(let i=0;i<92;i++){
     const x=w*random(),bw=w*(.002+random()**3*.057);
     const light=c.createLinearGradient(x,0,x+bw,0);
     ramp(light,["#0a4eee00","#167eff","#0a47dd00"]);
-    c.globalAlpha=random()*(lab?.045:.006);c.fillStyle=light;c.fillRect(x,0,bw,horizon);
+    c.globalAlpha=random()*(lab?.045:.001);c.fillStyle=light;c.fillRect(x,0,bw,horizon);
   }
   c.globalAlpha=1;
   for(const side of [-1,1])for(let i=0;i<15;i++){
     const q=(i+1)/15, x=axis+side*w*(.1+.59*q*q), b=w*(.016+q*.055),y=horizon+h*q*.1;
-    c.globalAlpha=(lab?.38:.04)*q;
+    c.globalAlpha=(lab?.38:.012)*q;
     line(c,[[x,y],[x,h*.42-h*q],[x+side*b,h*.36-h*q],[x+side*b,y]],ramp(c.createLinearGradient(x,0,x+side*b,0),["#1f71ff","#01091b","#0a2854","#337dff"]),1,true);
     line(c,[[x,y],[x,h*.42-h*q]],"#75acff",1);
   }
   c.globalAlpha=1;
-  c.fillStyle=ramp(c.createLinearGradient(0,horizon,0,h),["#03102b","#02102a","#020a1e","#041533","#020819"]);
+  c.fillStyle=ramp(c.createLinearGradient(0,horizon,0,h),lab?["#03102b","#02102a","#020a1e","#041533","#020819"]:["#04101e","#040d19","#020811"]);
   c.fillRect(0,horizon,w,h-horizon);
   haze(c,axis,horizon,w*.45,h*.092,"#0a51c1",lab?.16:.07);
-  for(let i=0;i<88;i++){
+  for(let i=0;lab&&i<88;i++){
     const y=horizon+random()**2*(h-horizon);
     line(c,[[0,y],[w,y]],"#4b8aff0c",.25+random());
   }
-  for(let i=-23;i<24;i++)line(c,[[axis,horizon],[axis+i*w*.065,h]],"#398dff14",.65);
+  for(let i=-23;lab&&i<24;i++)line(c,[[axis,horizon],[axis+i*w*.065,h]],"#398dff14",.65);
   const plates:Blade[]=[];
   if(lab){
     const pitch=w*(small?.139:.075), base=h*(small?.79:.76);
@@ -45,19 +45,27 @@ export function processor(c:Pen,w:number,h:number,d:number,lab:boolean,cx:number
       plates.push({x:axis+pitch*j,y:base,w:pitch*(level===0?.7:.62),h:h*([.73,.58,.46,.35][level]),side:j>0?-1:1});
     }
   }else{
-    // Keep the inner glass edge clear of the measured orb, including its halo.
-    const narrow=small||r>.18*w;
-    const depth=small?3:narrow?5:9;
-    const clearance=r/.98+w*(small?.06:.066);
-    for(const side of [-1,1])for(let i=depth;i>=0;i--){
-      const z=1/(1+i*.181), dist=(small?.285:.381)*w*z;
-      const height=z*h*(small?.365:.67);
-      const width=w*(small?.052:.074)*z*z;
-      const nominal=w*(small?.19:.111)+dist*.89;
-      const inner=Math.max(clearance,w*(small?.367:.258));
-      const edge=inner+(w*(small?.455:.46)-inner)*(1-i/depth)*z;
-      const distance=narrow?edge+width/2:nominal;
-      plates.push({x:axis+side*distance,y:horizon+h*(small?.056:.15)*z,w:width,h:height,side:-side});
+    // Each pane is anchored to the same perspective floor. At tablet and
+    // phone widths, compress the banks to protect the measured sphere.
+    const clearance=Math.max(r*1.18,w*(small?.36:.12));
+    const panes=[
+      // Distance from the side, width, top and base, in scene coordinates.
+      [.363,.008,.431,.48],[.348,.009,.406,.483],[.33,.01,.38,.487],
+      [.306,.008,.35,.495],[.281,.02,.352,.51],[.271,.010,.297,.513],
+      [.214,.043,.269,.536],[.198,.015,.173,.544],[.105,.067,.333,.572],
+      [.039,.146,.061,.634],[.050,.055,.045,.602],[-.025,.119,.086,.65]
+    ];
+    for(const side of [-1,1]){
+      panes.forEach(([left,width,top,bottom],i)=>{
+        if(small&&i%2===0&&i<9)return;
+        const compress=Math.min(1,(w*.5-clearance)/(.371*w));
+        const a=width*w*compress;
+        const edge=(left+width)*w*compress;
+        const x=axis+side*(axis-edge+a/2);
+        const y=h*(small?.41+(bottom-.47)*.5:bottom);
+        const height=h*(bottom-top)*(small?.56:1);
+        plates.push({x,y,w:a,h:height,side:-side});
+      });
     }
   }
   // Use the same drawing in the reflector, compressed and scattered on the floor.
@@ -67,6 +75,28 @@ export function processor(c:Pen,w:number,h:number,d:number,lab:boolean,cx:number
   g.setTransform(d,0,0,d,0,0);g.lineJoin="round";
   function blade(b:Blade,mirror=false){
     const {x,y,w:a,h:t,side}=b;
+    if(!lab){
+      const outer=x-side*a/2,inner=x+side*a/2;
+      const start=y+(mirror?1:-1)*t, end=start+(mirror?-1:1)*Math.min(t*.29,a*.49);
+      const foot=y+Math.min(t*.09,a*.145);
+      const outline:XY[]=[[outer,start],[inner,end],[inner,y],[outer,foot]];
+      const ink=ramp(g.createLinearGradient(outer,0,inner,0),["#06132926","#09234038","#13345738"]);
+      line(g,outline,ink,1,true);
+      const fade=ramp(g.createLinearGradient(outer,0,inner,0),["#2768ad52","#50aaff9e","#abdbff"]);
+      line(g,[[outer,start],[inner,end]],fade,.85);
+      line(g,[[outer,start],[outer,foot]],"#437bbc68",.7);
+      line(g,[[inner,end],[inner,y]],ramp(g.createLinearGradient(inner,end,inner,y),["#77bcffe8","#114c8e80","#258aff95","#88caff"]),.85);
+      line(g,[[outer,foot],[inner,y]],fade,.85);
+      if(a>w*.05){
+        const split:XY[]=[[outer,start+(y-start)*.49],[inner,end+(y-end)*.69]];
+        line(g,split,fade,.75);
+        if(!mirror)signal([[inner,y],[inner,end]],.46);
+      }
+      haze(g,inner,y,Math.min(a*.21,w*.017),t*.21,"#238aff",.23);
+      lamp(g,inner,y,Math.max(2,Math.min(13,a*.11)));
+      lamp(g,inner,end,Math.min(4,a*.055));
+      return;
+    }
     const height=Math.min(t,y-4),bevel=Math.min(height*.18,a*.82);
     const at=(u:number,v:number):XY=>[x+side*(u-.5)*a,y+(mirror?1:-1)*v*(height-bevel*(1-u))];
     const gradient=(...colors:string[])=>ramp(g.createLinearGradient(at(0,0)[0],0,at(1,0)[0],0),colors);
@@ -126,10 +156,10 @@ export function processor(c:Pen,w:number,h:number,d:number,lab:boolean,cx:number
   // Horizontal micro-roughness breaks up the reflected edges.
   for(let i=Math.floor(horizon*d);i<backing.height;i+=3){
     const progress=(i/d-horizon)/(h-horizon);
-    c.globalAlpha=(.37-.275*progress)*(.62+.38*random());
+    c.globalAlpha=(lab?.28-.21*progress:Math.max(0,.28-.60*progress))*(.62+.38*random());
     c.drawImage(backing,0,i,backing.width,3,(random()-.5)*progress*5,i/d,w,3/d);
   }
-  c.globalAlpha=1;g.clearRect(0,0,w,h);
+  c.globalAlpha=lab?.86:.027;g.clearRect(0,0,w,h);
   for(const b of plates){
     if(b.w<14||(!lab&&b.w<w*.036))continue;
     const bend=lab?(b.x-axis)*.72+(b.x===axis?-.07*w:0):Math.sign(b.x-axis)*w*.065;
@@ -167,7 +197,9 @@ export function processor(c:Pen,w:number,h:number,d:number,lab:boolean,cx:number
     c.fillStyle=fade;c.fillRect(0,horizon,w,h-horizon);
   }
   for(const b of plates)blade(b);
+  c.globalAlpha=lab?.92:.86;
   c.drawImage(backing,0,0,w,h);
+  c.globalAlpha=1;
   function cable(a:XY,b:XY,sag:number,weight:number,red:boolean|"green"=false){
     const bend=(b[0]-a[0]), bendY=b[1]-a[1];
     const path:XY[]=[];
@@ -227,7 +259,7 @@ export function processor(c:Pen,w:number,h:number,d:number,lab:boolean,cx:number
           wire.moveTo(sx,sy);
           for(const p of points)wire.lineTo(...p);
           signal(points,weight,false,{line:wire,main,start:3.3+fan*.19+j*.07});
-          lamp(c,sx,sy,k*(main?12:6),fan===1&&j===0);
+          lamp(c,sx,sy,k*(main?4:2),fan===1&&j===0);
         }
       }
     }
@@ -236,7 +268,7 @@ export function processor(c:Pen,w:number,h:number,d:number,lab:boolean,cx:number
   g.clearRect(0,0,w,h);g.drawImage(c.canvas,0,0,w,h);
   c.save();c.globalCompositeOperation="lighter";
   for(const blur of [4,17]){
-    c.filter="blur("+Math.round(d*blur*k)+"px)";c.globalAlpha=blur===4?.27:.16;
+    c.filter="blur("+Math.round(d*blur*k)+"px)";c.globalAlpha=lab?(blur===4?.19:.1):(blur===4?.065:.025);
     c.drawImage(backing,0,0,w,h);
   }
   c.restore();backing.width=backing.height=1;
@@ -245,24 +277,23 @@ export function processor(c:Pen,w:number,h:number,d:number,lab:boolean,cx:number
     c.fillRect(0,0,w*.43,h);
   }
   if(!lab){
-    if(small){
-      const scrim=c.createLinearGradient(0,h*.436,0,h*.815);
-      c.fillStyle=ramp(scrim,["#01081900","#01081aab","#01091e83","#010819ae","#01081900"]);
-      c.fillRect(0,h*.436,w,h*.379);
+    // Project a fine grid onto the floor and let it fade into the directory.
+    for(let j=-18;j<=18;j++){
+      if(Math.abs(j)<=12)line(c,[[cx+j*10,horizon],[cx+j*152,h]],"#4489cc2c",.7);
+      line(c,[[cx+j*58,0],[cx+j*58,horizon]],"#579bf21a",.65);
     }
-    // Feather both sides of the text area, including the aisle's vanishing point.
-    haze(c,cx,horizon,w*.37,h*.33,"#010818",.86);
-    haze(c,cx,h*.775,w*.39,h*.28,"#010819",.88);
-    haze(c,cx,h*.995,w*.41,h*.118,"#074498",.43);
-    for(let i=-3;i<=3;i++){
-      const xx=cx+w*i*.112;
-      haze(c,xx,h*1.016,w*.039,h*.122,"#0761ff",.58);
-      haze(c,xx,h*1.012,w*.013,h*.134,"#3793ff",.53);
+    for(let j=0;j<10;j++){
+      const y=horizon+(h-horizon)*(j/10)**1.93;
+      line(c,[[0,y],[w,y]],"#4388cc21",.7);
     }
-    for(let j=0;j<106;j++){
-      const y=h*(.917+random()*.083);
-      line(c,[[0,y],[w,y]],"#00102b3b",.35+random()*1.35);
+    for(let y=0;y<horizon;y+=58)line(c,[[0,y],[w,y]],"#579bf216",.65);
+    for(const side of [-1,1]){
+      line(c,[[cx,horizon],[cx+side*w*.5,h*.64]],"#4d9eff63",.72);
+      line(c,[[cx,horizon],[cx+side*w*.5,h*.57]],"#4d9eff3d",.62);
     }
+    haze(c,cx,horizon,w*.46,h*.32,"#040e1b",.96);
+    c.fillStyle=ramp(c.createLinearGradient(0,horizon,0,h),["#02081100","#02081129","#020811"]);
+    c.fillRect(0,horizon,w,h-horizon);
   }
   return (pen:Pen,t:number,boost:number)=>{
     pen.save();pen.globalCompositeOperation="lighter";
@@ -270,9 +301,9 @@ export function processor(c:Pen,w:number,h:number,d:number,lab:boolean,cx:number
       if(wire&&t<=wire.start)continue;
       const gain=wire?Math.min(1,(t-wire.start)/1.35):1;
       if(wire){
-        pen.globalAlpha=gain*.13;
+        pen.globalAlpha=gain*.015;
         pen.lineWidth=power*5;pen.strokeStyle="#0550d3";pen.stroke(wire.line);
-        pen.globalAlpha=gain*(wire.main?.9:.74);
+        pen.globalAlpha=gain*(wire.main?.043:.022);
         pen.lineWidth=power;pen.strokeStyle=wire.main?"#84bfff":"#3a88e9";
         pen.stroke(wire.line);
         lamp(pen,...points[points.length-1],k*(wire.main?7:4));
@@ -280,7 +311,7 @@ export function processor(c:Pen,w:number,h:number,d:number,lab:boolean,cx:number
       const u=(t*speed+offset)%1;
       const j=u*(points.length-1),index=Math.floor(j),f=j-index;
       const [x,y]=points[index],[x2,y2]=points[index+1];
-      pen.globalAlpha=gain*sin(PI*u)*(.7+boost*.3);
+      pen.globalAlpha=gain*sin(PI*u)*(lab?.83:wire?.11:.13)*(1+boost*.3);
       lamp(pen,x+(x2-x)*f,y+(y2-y)*f,k*4+power*(5+boost*6),red);
     }
     pen.restore();

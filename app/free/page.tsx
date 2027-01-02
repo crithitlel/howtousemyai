@@ -5,6 +5,7 @@ import BrandMark from "../components/BrandMark";
 import { TOOLS, slugify } from "@/lib/tools";
 
 export const metadata = {
+  alternates: { canonical: "/free" },
   title: "AI tools with free options — HowToUseMyAI",
   description: "Explore free options and check current usage limits with each provider.",
   openGraph: {

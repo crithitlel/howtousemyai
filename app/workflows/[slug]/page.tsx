@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const title = `${w.title}: The AI Workflow — HowToUseMyAI`;
   const description = `${w.tagline} ${w.steps.length} steps, ${w.difficulty.toLowerCase()} level. Outcome: ${w.outcome}`;
   return {
+    alternates: { canonical: `/workflows/${slug}` },
     title,
     description,
     openGraph: { title, description, type: "article" },

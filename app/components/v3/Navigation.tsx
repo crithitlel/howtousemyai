@@ -62,14 +62,19 @@ export default function Navigation({ section }: { section?: string }) {
           <em>{SITE_VERSION}</em>
         </Link>
 
-          <button type="button" className="quick-find" aria-label="Search the site"
+        <nav className="primary-links" aria-label="Shortcuts">
+          {[["Tools", "/tools"], ["Workflows", "/workflows"], ["Local AI Lab", "/lab"]].map(([text, href]) => (
+            <Link key={href} href={href} aria-current={section === href ? "page" : undefined}
+              onClick={() => setOpen(false)}>{text}</Link>
+          ))}
+        </nav>
+        <button type="button" className="quick-find" aria-label="Search the site"
             onClick={() => {setOpen(false); window.dispatchEvent(new Event("open-cmdk"));}}>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
               <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
             </svg>
             Search <kbd>⌘ K</kbd>
           </button>
-        <LiveClock compact />
       </header>
       {open && (
         <button
@@ -101,6 +106,7 @@ export default function Navigation({ section }: { section?: string }) {
             <span>{title}</span>
           </Link>
         ))}
+        <LiveClock compact />
       </nav>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
 
 /* ──────────────────────────────────────────────────────────
    Shared client store for PINNED NODES (favorites) + COMPARE.
@@ -16,15 +16,25 @@ const PIN_EVT = "htm-pins-change";
 const CMP_EVT = "htm-compare-change";
 export const MAX_COMPARE = 3;
 
-function read(key: string): string[] {
-  if (typeof window === "undefined") return [];
+function snapshot(key: string) {
   try {
-    const raw = window.localStorage.getItem(key);
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function parse(raw: string | null): string[] {
+  try {
     const arr = raw ? JSON.parse(raw) : [];
     return Array.isArray(arr) ? arr.filter((x) => typeof x === "string") : [];
   } catch {
     return [];
   }
+}
+
+function read(key: string) {
+  return parse(snapshot(key));
 }
 
 function write(key: string, arr: string[], evt: string) {
@@ -37,26 +47,24 @@ function write(key: string, arr: string[], evt: string) {
   window.dispatchEvent(new Event(evt));
 }
 
+// Subscribe to a stable string snapshot, including across tabs. Hydrate from
+// the empty server view before showing the visitor's local selections.
 function useStore(key: string, evt: string) {
-  const [items, setItems] = useState<string[]>([]);
-
-  useEffect(() => {
-    setItems(read(key));
-    const sync = () => setItems(read(key));
+  const subscribe = useCallback((sync: () => void) => {
     window.addEventListener(evt, sync);
     window.addEventListener("storage", sync);
     return () => {
       window.removeEventListener(evt, sync);
       window.removeEventListener("storage", sync);
     };
-  }, [key, evt]);
-
-  return [items, setItems] as const;
+  }, [evt]);
+  const raw = useSyncExternalStore(subscribe, () => snapshot(key), () => null);
+  return useMemo(() => parse(raw), [raw]);
 }
 
 /* ── PINS (favorites) ── */
 export function usePins() {
-  const [pins] = useStore(PIN_KEY, PIN_EVT);
+  const pins = useStore(PIN_KEY, PIN_EVT);
 
   const isPinned = useCallback((name: string) => pins.includes(name), [pins]);
 
@@ -73,7 +81,7 @@ export function usePins() {
 
 /* ── COMPARE (max 3) ── */
 export function useCompare() {
-  const [compare] = useStore(CMP_KEY, CMP_EVT);
+  const compare = useStore(CMP_KEY, CMP_EVT);
 
   const inCompare = useCallback((name: string) => compare.includes(name), [compare]);
 

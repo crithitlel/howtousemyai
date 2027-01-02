@@ -4,6 +4,7 @@ import SiteFooter from "../components/SiteFooter";
 import { TOOLS } from "@/lib/tools";
 
 export const metadata = {
+  alternates: { canonical: "/about" },
   title: "About — HowToUseMyAI",
   description:
     "HowToUseMyAI is a hand-picked directory of AI tools with plain-English instructions, honest pricing labels, and step-by-step guides.",
@@ -18,7 +19,7 @@ export default function AboutPage() {
         <div className="v2-pagehead">
           <div className="v2-crumb">
             <Link href="/">HOME</Link>
-            <i>//</i>
+            <i aria-hidden="true">{"//"}</i>
             <span className="v2-crumb-cur">ABOUT</span>
           </div>
           <h1 className="v2-pagetitle">About HowToUseMyAI</h1>

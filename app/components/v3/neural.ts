@@ -106,6 +106,15 @@ export function createNetwork(){
     period:5.8+random()*4.9, offset:(k*.369+random()*.14)%1,
     seed:random(), reverse:k%2===1
   }));
+  // Persistent surface connections share the particle sheet's orientation.
+  // Compute the neighbors once rather than searching during each frame.
+  const surface=Array.from({length:152},(_,i)=>{
+    const lat=Math.acos(1-2*(i+.5)/152),lon=i*2.39996323+.09*sin(i*4.71);
+    return {u:sin(lat)*sin(lon),v:cos(lat),w:sin(lat)*cos(lon),x:0,y:0,z:0};
+  });
+  const links=surface.flatMap((a,i)=>surface.slice(i+1)
+    .filter(b=>(a.u-b.u)**2+(a.v-b.v)**2+(a.w-b.w)**2<.168)
+    .map(b=>({a,b})));
   let pulse=-20;
   function render(c:Brush,cx:number,cy:number,r:number,t:number,px:number,py:number,quality=1){
     if(r<1) return;
@@ -155,7 +164,7 @@ export function createNetwork(){
     glow(0,top*r*.65,1.64*r,.13+.21*flare+.09*signal);
     glow(0,0,1.22*r,.135*join);
     const settled=ease(4.45,5.6,t);
-    if(settled) glow(0,0,1.20*r*breath,settled*(.54+.32*signal),rim);
+    if(settled) glow(0,0,1.20*r*breath,settled*(.26+.26*signal),rim);
     // Broad blue light behind the side facing the observer.
     glow(.24*r,-.32*r,.94*r,.14*join);
     glow(-.40*r,.37*r,.86*r,.085*join);
@@ -241,7 +250,7 @@ export function createNetwork(){
       }
     }
     // Unpremultiply just the lit pixels. The unlit portion must stay
-    // transparent so stars drawn on top of the CSS sky do not darken it.
+    // transparent so the particle layer never darkens the backdrop.
     for(let j=0;j<used;j++){
       const off=touched[j], alpha=data[off+2];
       if(alpha){
@@ -255,7 +264,7 @@ export function createNetwork(){
       const off=touched[j];
       data[off]=data[off+1]=data[off+2]=data[off+3]=0;
     }
-    c.globalAlpha=1;
+    c.globalAlpha=1-.855*settled;
     c.drawImage(layer,0,0,sw,sh,(snapX-halfW)/density,(snapY-halfH)/density,sw/density,sh/density);
     // Signals travel along the rotating surface, disappearing behind
     // the sphere. The return path of each pulse fades out at the poles.
@@ -303,7 +312,7 @@ export function createNetwork(){
           if(b.z<-.06||b.dust)continue;
           const dist=((a.x-b.x)**2+(a.y-b.y)**2)/(r*r)+(a.z-b.z)**2;
           if(dist>.1)continue;
-          c.globalAlpha=join*(1-dist*10)*(.52+.43*signal);
+          c.globalAlpha=join*(1-dist*10)*(.21+.43*signal);
           c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
         }
       }
@@ -311,12 +320,38 @@ export function createNetwork(){
     for(let i=0;i<count;i+=17){
       const p=samples[i];
       const hot=.5+.5*sin(1.96*t*p.speed+p.phase);
-      const brightness=p.value*(.77+.54*hot);
+      const brightness=p.value*(.77+.54*hot)*(1-.63*settled);
       if(i<nodes && p.z>0 && !p.dust){
         glow(p.x,p.y,scale*(7+7*hot),brightness*.8+.2*signal,point);
       }
       if(i%629===0) glint(p.x,p.y,(5+8*hot)*scale,brightness*1.22);
       else glow(p.x,p.y,scale*(2.3+5*p.light+hot*1.8),brightness,point);
+    }
+    if(settled){
+      const angle=twist*.62,ca=cos(angle),sa=sin(angle);
+      for(const p of surface){
+        const x=p.u*ca+p.w*sa,z=p.w*ca-p.u*sa;
+        const v=cp*p.v-sp*z;
+        p.z=sp*p.v+cp*z;
+        const size=r*.983*breath*(1+p.z*.042);
+        p.x=(cb*x-sb*v)*size;
+        p.y=(sb*x+cb*v)*size;
+      }
+      c.lineWidth=.81;
+      c.strokeStyle="#2094ff";
+      for(const {a,b} of links){
+        const depth=(a.z+b.z)*.5;
+        c.globalAlpha=settled*(.056+.50*ease(-.18,.48,depth)+.14*signal);
+        c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
+      }
+      c.fillStyle="#90e3ff";
+      for(const [i,p] of surface.entries()){
+        const front=ease(-.27,.28,p.z),hot=.5+.5*sin(1.43*t+i*2.1);
+        const strength=settled*(.063+front*(.52+.28*hot));
+        glow(p.x,p.y,scale*(6+6*hot),strength,point);
+        c.globalAlpha=strength;
+        c.beginPath();c.arc(p.x,p.y,scale*(1.09+.82*hot),0,turn);c.fill();
+      }
     }
     // Small accent impulses on the near side, composited in normal
     // mode to keep their color even when they cross bright blue grains.
@@ -333,7 +368,7 @@ export function createNetwork(){
         const u=steps*(.12+.76*(backward?1-progress:progress));
         const branch=Math.floor(variation*3);
         const j=Math.floor(u), offset=(k*3+branch)*(steps+1)+j;
-        const isGreen=k===2; // Only one strand carries green, even when paths converge.
+        const isGreen=k===2||k===5;
         const a=fibers[offset], b=fibers[offset+1];
         const alpha=settled*ease(.04,.38,a.z)*ease(0,.16,phase)*ease(1,.84,phase);
         if(alpha<.01) continue;
@@ -347,7 +382,7 @@ export function createNetwork(){
         }
         c.globalAlpha=.78*alpha;
         c.stroke();
-        glow(x,y,scale*(14+signal*5),alpha*(isGreen?.88:1),isGreen?emerald:ruby);
+        glow(x,y,scale*(21+signal*5),alpha*(isGreen?.88:1),isGreen?emerald:ruby);
       }
       c.globalCompositeOperation="lighter";
     }

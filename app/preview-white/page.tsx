@@ -39,6 +39,8 @@ const FREE_TO_TRY = TOOLS.filter((t) => t.pricing !== "Paid").length;
 // TEMPORARY preview route — NOT linked from nav/sitemap, localhost only.
 // Preserved copy of the white/blue homepage experiment ("keep them just in
 // case"). The live homepage remains the dark command-center design.
+export const metadata = { robots: { index: false, follow: false } };
+
 export default function PreviewWhitePage() {
   const featured = TOOLS.filter((t) => t.isFeatured).slice(0, 6);
 

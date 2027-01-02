@@ -4,6 +4,7 @@ import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/best-ai-for" },
   title: "Best AI Tools by Use Case — HowToUseMyAI",
   description: "Browse the best AI tools for every use case — writing, coding, image generation, video, SEO, marketing, and 16 more categories.",
   openGraph: {
@@ -62,7 +63,7 @@ export default function BestAIForIndexPage() {
         <div className="v2-pagehead">
           <div className="v2-crumb">
             <Link href="/">HOME</Link>
-            <i>//</i>
+            <i aria-hidden="true">{"//"}</i>
             <span className="v2-crumb-cur">USE CASES</span>
           </div>
           <h1 className="v2-pagetitle">Find tools by task</h1>

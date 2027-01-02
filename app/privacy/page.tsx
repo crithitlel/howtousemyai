@@ -18,7 +18,7 @@ export default function PrivacyPage() {
         <div className="v2-pagehead">
           <div className="v2-crumb">
             <Link href="/">HOME</Link>
-            <i>//</i>
+            <i aria-hidden="true">{"//"}</i>
             <span className="v2-crumb-cur">PRIVACY</span>
           </div>
           <h1 className="v2-pagetitle">Privacy policy</h1>

@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 import { TOOLS, slugify } from "@/lib/tools";
 import { WORKFLOWS } from "@/lib/workflows";
-import { ALL_TAGS, toolsByTag } from "@/lib/tags";
+import { activeTags } from "@/lib/tags";
 import { COMPARE_SLUGS } from "@/lib/compareSlugs";
 import { PROMPT_SLUGS } from "@/lib/prompts";
 import { GLOSSARY_SLUGS } from "@/lib/glossary";
@@ -68,7 +68,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // Tag landing pages — only those that actually carry tools (mirror generateStaticParams).
-  const tagPages = ALL_TAGS.filter((t) => toolsByTag(t.id).length > 0).map((t) => ({
+  const tagPages = activeTags().map((t) => ({
     url: `${BASE_URL}/tags/${t.id}`,
     lastModified: new Date(),
     changeFrequency: "monthly" as const,
@@ -157,6 +157,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...comparePages,
     ...promptPages,
     ...glossaryPages,
+    { url: BASE_URL + "/glossary", lastModified: new Date(), changeFrequency: "weekly", priority: 0.7 },
     { url: BASE_URL + "/calculator", lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.6 },
     ...tagPages,
     ...toolPages,

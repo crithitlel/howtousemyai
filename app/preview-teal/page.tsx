@@ -11,6 +11,8 @@ import V2Page from "../v2/page";
 // globals.css with only blue values substituted — same selectors, same
 // specificity, loaded after the real stylesheet so it wins by source order.
 // Delete this whole route + generated file once the color decision is made.
+export const metadata = { robots: { index: false, follow: false } };
+
 export default function PreviewTealPage() {
   const overrideCss = fs.readFileSync(
     path.join(process.cwd(), "app/preview-teal/teal-overrides.generated.css"),

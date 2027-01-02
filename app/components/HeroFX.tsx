@@ -18,16 +18,20 @@ export default function HeroFX() {
   // particles are generated client-side only (random → avoids SSR hydration mismatch)
   const [particles, setParticles] = useState<Particle[]>([]);
   useEffect(() => {
-    setParticles(
-      Array.from({ length: 26 }, () => ({
-        x: Math.random() * 100,
-        y: Math.random() * 100,
-        s: 0.6 + Math.random() * 1.7,
-        d: 0.3 + Math.random() * 0.8, // parallax depth
-        delay: Math.random() * 6,
-        dur: 3 + Math.random() * 4,
-      }))
-    );
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const frame = requestAnimationFrame(() => {
+      setParticles(
+        Array.from({ length: 26 }, () => ({
+          x: Math.random() * 100,
+          y: Math.random() * 100,
+          s: 0.6 + Math.random() * 1.7,
+          d: 0.3 + Math.random() * 0.8, // parallax depth
+          delay: Math.random() * 6,
+          dur: 3 + Math.random() * 4,
+        }))
+      );
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   const [marks, setMarks] = useState<{ id: number; x: number; y: number; red: boolean }[]>([]);

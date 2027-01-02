@@ -6,6 +6,7 @@ import { WORKFLOWS } from "@/lib/workflows";
 
 
 export const metadata = {
+  alternates: { canonical: "/workflows" },
   title: `AI Workflows: Complete Multi-Tool Playbooks — HowToUseMyAI`,
   description:
     "Step-by-step AI workflows that chain the right tools together to finish real tasks — write a blog post, make a video, launch a campaign, ship a web app. Each step names a tool and tells you exactly what to do.",

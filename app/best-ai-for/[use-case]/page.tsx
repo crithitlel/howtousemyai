@@ -577,6 +577,7 @@ export async function generateMetadata({ params }: { params: Promise<{ "use-case
   const data = USE_CASES[key];
   if (!data) return { title: "Not Found" };
   return {
+    alternates: { canonical: `/best-ai-for/${slug}` },
     title: `${data.title} — HowToUseMyAI`,
     description: data.description,
     openGraph: {
@@ -639,9 +640,9 @@ export default async function BestAIForPage({ params }: { params: Promise<{ "use
         <div className="v2-pagehead">
           <div className="v2-crumb">
             <Link href="/">HOME</Link>
-            <i>//</i>
+            <i aria-hidden="true">{"//"}</i>
             <Link href="/best-ai-for">USE CASES</Link>
-            <i>//</i>
+            <i aria-hidden="true">{"//"}</i>
             <span className="v2-crumb-cur">{sectorName.toUpperCase()}</span>
           </div>
           <h1 className="v2-pagetitle">{data.title}</h1>

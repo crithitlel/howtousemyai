@@ -201,6 +201,12 @@ export function ToolProfile({ slug }: { slug: string }) {
           </a>
 
           <DossierActions name={tool.name} />
+          <nav className="guide-shortcuts" aria-label="In this guide">
+            <a href="#steps">Step-by-step guide ↓</a>
+            {PROMPT_LIBS[slugify(tool.name)] && (
+              <Link href={`/prompts/${slugify(tool.name)}`}>Prompt library →</Link>
+            )}
+          </nav>
         </div>
 
         {/* 01 Brief */}
@@ -226,7 +232,7 @@ export function ToolProfile({ slug }: { slug: string }) {
 
         {/* 03 Initialization sequence */}
         <div className="mb-9">
-          <h2 className="dossier-h"><span className="dossier-h-no">03</span> Initialization Sequence</h2>
+          <h2 id="steps" tabIndex={-1} className="dossier-h"><span className="dossier-h-no">03</span> Initialization Sequence</h2>
           <ol className="flex flex-col gap-3">
             {tool.steps.map((step, i) => (
               <li key={i} className="flex gap-3 items-start">

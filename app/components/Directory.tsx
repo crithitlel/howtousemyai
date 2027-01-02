@@ -10,14 +10,12 @@ import { WORKFLOWS } from "@/lib/workflows";
 function SectionBreak({
   code,
   label,
-  reveal = true,
 }: {
   code: string;
   label: string;
-  reveal?: boolean;
 }) {
   return (
-    <div className={`v2-break${reveal ? " v2-reveal" : ""}`} aria-hidden="true">
+    <div className="v2-break" aria-hidden="true">
       <span className="v2-break-code">{code}</span>
       <span className="v2-break-line" />
       <span className="v2-break-bars">
@@ -35,10 +33,10 @@ function SectionBreak({
 
 // Hand-drawn task glyphs use the same 24-unit grid as the menu.
 const glyphs=[
-  "M3 21l3-10 10-8 5 5-8 10-10 3Zm0 0 7-7m4-9 5 5M12 13a1 1 0 1 1-2 0 1 1 0 1 1 2 0",
+  "M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm2 5h1m3 0h6M7 12h10M7 16h6",
   "m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18",
-  "M3 5h13v14H3zM16 10l6-4v12l-6-4",
-  "M3 12a9 9 0 1 0 9-9H8M4 5l4-2-1 4m1 5 3 3 6-7",
+  "M5 4h14a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4Zm5 5 5 3-5 3Z",
+  "M1.5 6.5 12 1l10.5 5.5L12 12Zm0 5L12 17l10.5-5.5m-21 5L12 22l10.5-5.5",
   "M16 16l6 6M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0M6 11l3-3 2 3 3-4",
   "M3 9h5l11-5v16L8 15H3zM8 9v6l2 6H7l-2-6m17-5v4",
   "M8 17V6l13-3v12M8 10l13-3M8 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0m13-2a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
@@ -48,29 +46,15 @@ function TaskGlyph({index}:{index:number}){
   return <svg className="task-glyph" viewBox="0 0 24 24" aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d={glyphs[index]}/></svg>;
 }
 
-// A small cross-section of the hero's fibers, unique to each task.
-function SignalTrace({index}:{index:number}){
-  const peaks=[-19,13,-12,16,-16,10,-18,14];
-  const i=index%peaks.length, node=46+((i*37)%111);
-  return <svg className="signal-trace" viewBox="0 0 200 32" preserveAspectRatio="none" aria-hidden="true">
-    {[-2,-1,0,1,2].map(j=><path key={j}
-      d={`M0 ${16+j*2} C${node*.35} ${16+j*2} ${node*.62} ${16+peaks[i]+j*4} ${node} 16 S${node+(200-node)*.55} ${16+j*3} 200 ${16-j*2}`}
-      fill="none" stroke={j===0?"#71baff":"#3087ff"} strokeWidth={j===0?1:.7}
-      opacity={j===0?.92:.52} vectorEffect="non-scaling-stroke"/>)}
-    <circle cx={node} cy="16" r="4" fill="#097cff" opacity=".38"/>
-    <circle cx={node} cy="16" r="1.6" fill="#d9f4ff"/>
-  </svg>;
-}
-
 const INDEX = [
-  { label: "Writing", slug: "writing", n: TOOLS.filter(t=>t.category === "Writing").length },
-  { label: "Coding", slug: "coding", n: TOOLS.filter(t=>t.category === "Coding").length },
-  { label: "Video", slug: "video", n: TOOLS.filter(t=>t.category === "Video").length },
-  { label: "Productivity", slug: "productivity", n: TOOLS.filter(t=>t.category === "Productivity").length },
-  { label: "Research", slug: "research", n: TOOLS.filter(t=>t.category === "Research").length },
-  { label: "Marketing", slug: "marketing", n: TOOLS.filter(t=>t.category === "Marketing").length },
-  { label: "Music", slug: "music", n: TOOLS.filter(t=>t.category === "Music").length },
-  { label: "Images", slug: "image-generation", n: TOOLS.filter(t=>t.category === "Image Generation").length },
+  { label: "Writing", description: "Create, edit, and improve content with AI tools.", detail: "Turn notes into a first draft, tighten a paragraph, or edit a long document.", slug: "writing", n: TOOLS.filter(t=>t.category === "Writing").length },
+  { label: "Coding", description: "Build, debug, and ship software faster with AI.", slug: "coding", n: TOOLS.filter(t=>t.category === "Coding").length },
+  { label: "Video", description: "Generate, edit, and enhance videos with AI.", slug: "video", n: TOOLS.filter(t=>t.category === "Video").length },
+  { label: "Productivity", description: "Work smarter, automate tasks, and get more done with AI.", slug: "productivity", n: TOOLS.filter(t=>t.category === "Productivity").length },
+  { label: "Research", description: "Find sources, compare evidence, and check claims.", slug: "research", n: TOOLS.filter(t=>t.category === "Research").length },
+  { label: "Marketing", description: "Plan campaigns and write copy for ads and emails.", slug: "marketing", n: TOOLS.filter(t=>t.category === "Marketing").length },
+  { label: "Music", description: "Create a backing track, arrange a song, or clean up audio.", slug: "music", n: TOOLS.filter(t=>t.category === "Music").length },
+  { label: "Images", description: "Generate images from text, edit photos, or remove backgrounds.", slug: "image-generation", n: TOOLS.filter(t=>t.category === "Image Generation").length },
 ];
 
 const COMPARE = [
@@ -104,107 +88,43 @@ export default function Directory({ textures = true }: { textures?: boolean }) {
       <SectionBreak
         code="SEC.01"
         label="DATABASE INDEX // SECTOR MANIFEST"
-        reveal={false}
       />
 
       {/* ════ DATABASE INDEX ════ */}
       <section id="index" className="v2-sec">
-        <div className="v2-sechead v2-reveal">
-          <span className="v2-secnum">[ 01 ]</span>
-          <h2 className="v2-sectitle">
-            Browse by task
-          </h2>
-          <span className="v2-secmeta">
-            {"// "}BROWSE BY SECTOR · {INDEX.length} CLASSIFICATIONS
-          </span>
+        <div className="v2-sechead">
+          <h2 className="v2-sectitle">Browse by task</h2>
         </div>
-
-        <div className="v2-grid v2-grid-index">
-          {/* featured lead sector — wide 2×2 anchor cell breaks the uniform grid */}
-          <Link
-            prefetch={false}
-            href={`/best-ai-for/${INDEX[0].slug}`}
-            className="v2-cell v2-cell-feat v2-reveal"
-          >
-            <i className="v2-cb v2-cb-tl" />
-            <i className="v2-cb v2-cb-tr" />
-            <i className="v2-cb v2-cb-bl" />
-            <i className="v2-cb v2-cb-br" />
-            <span className="v2-cell-top">
-              <span className="v2-cell-n">01</span>
-              <TaskGlyph index={0}/>
-            </span>
-            <span className="v2-cell-name">{INDEX[0].label}</span>
-            <span className="v2-cell-lede">
-              Turn notes into a first draft, tighten a paragraph, or edit a long document.
-            </span>
-            <SignalTrace index={0}/>
-            <span className="v2-cell-foot">
-              <span>{INDEX[0].n} TOOLS</span>
-              <span className="v2-cell-go">Explore →</span>
-            </span>
-          </Link>
-          {INDEX.slice(1).map((c, i) => (
-            <Link
-              prefetch={false}
-              key={c.slug}
-              href={`/best-ai-for/${c.slug}`}
-              className="v2-cell v2-reveal"
-            >
-              <i className="v2-cb v2-cb-tl" />
-              <i className="v2-cb v2-cb-tr" />
-              <i className="v2-cb v2-cb-bl" />
-              <i className="v2-cb v2-cb-br" />
-              <span className="v2-cell-top">
-                <span className="v2-cell-n">
-                  {String(i + 2).padStart(2, "0")}
-                </span>
-                <TaskGlyph index={i+1}/>
-              </span>
-              <span className="v2-cell-name">{c.label}</span>
-              <SignalTrace index={i+1}/>
-              <span className="v2-cell-foot">
-                <span>{c.n} TOOLS</span>
-                <span className="v2-cell-go">Explore →</span>
-              </span>
+        <div className="task-list">
+          {INDEX.map(({label, description, detail, slug, n}, i) => (
+            <Link prefetch={false} key={slug} href={`/best-ai-for/${slug}`} className="task-link" title={detail ?? `${n} tools`}>
+              <TaskGlyph index={i} />
+              <span className="sr-only">{n} tools</span>
+              <h3>{label}</h3>
+              <p>{description}</p>
+              {detail && <span className="sr-only">{detail}</span>}
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m6 2 7 7-7 7"/></svg>
             </Link>
           ))}
-          {/* manifest CTA — fills the final cell as an intentional terminus, not a gap */}
-          <Link
-            prefetch={false}
-            href="/best-ai-for"
-            className="v2-cell v2-cell-cta v2-reveal"
-          >
-            <i className="v2-cb v2-cb-tl" />
-            <i className="v2-cb v2-cb-tr" />
-            <i className="v2-cb v2-cb-bl" />
-            <i className="v2-cb v2-cb-br" />
-            <span className="v2-cell-cta-mark" aria-hidden="true">
-              +
-            </span>
-            <span className="v2-cell-name">All categories</span>
-            <span className="v2-cell-foot">
-              <span>Browse all</span>
-              <span className="v2-cell-go">Explore →</span>
-            </span>
-          </Link>
         </div>
+        <Link className="all-tasks" href="/best-ai-for">All categories →</Link>
       </section>
 
       {/* ════ FEATURED TOOLS ════ */}
       <section className="v2-sec v2-sec-dark">
         <div className="v2-hero-grid v2-grid-faint" aria-hidden="true" />
-        <div className="v2-sechead v2-reveal">
+        <div className="v2-sechead">
           <span className="v2-secnum v2-secnum-on-dark">[ 02 ]</span>
           <h2 className="v2-sectitle v2-on-dark">
             Featured tools
           </h2>
+          <Link className="all-tasks" href="/tools">All {TOOLS.length} tools →</Link>
           <span className="v2-secmeta v2-secmeta-dark">
             {"// "}HIGHEST-SIGNAL INSTRUMENTS
           </span>
         </div>
 
-        <div className="v2-targets v2-reveal">
+        <div className="v2-targets">
           {/* primary */}
           {featured[0] && (
             <Link
@@ -267,34 +187,22 @@ export default function Directory({ textures = true }: { textures?: boolean }) {
 
       {/* ════ WORKFLOWS — the core differentiator: complete tool chains ════ */}
       <section className="v2-sec">
-        <div className="v2-sechead v2-reveal">
+        <div className="v2-sechead">
           <span className="v2-secnum">[ 03 ]</span>
           <h2 className="v2-sectitle">
             AI workflows
           </h2>
+          <Link className="all-tasks" href="/workflows">All {WORKFLOWS.length} workflows →</Link>
           <span className="v2-secmeta">
             {"// "}MISSION PLAYBOOKS · THE WHOLE JOB, NOT JUST ONE TOOL ·{" "}
             {WORKFLOWS.length} WORKFLOWS
           </span>
         </div>
 
-        <div className="wf-grid v2-reveal">
+        <div className="wf-grid">
           {WORKFLOWS.slice(0,4).map((w,index) =>
             <WorkflowCard key={w.slug} w={w} index={index} heading="h3"/>
           )}
-        </div>
-        <div
-          className="v2-reveal"
-          style={{ textAlign: "center", marginTop: 26 }}
-        >
-          <Link
-            prefetch={false}
-            href="/workflows"
-            className="v2-ctabtn"
-            style={{ display: "inline-flex" }}
-          >
-            All {WORKFLOWS.length} workflows →
-          </Link>
         </div>
       </section>
 
@@ -302,11 +210,12 @@ export default function Directory({ textures = true }: { textures?: boolean }) {
 
       {/* ════ VERSUS ════ */}
       <section className="v2-sec">
-        <div className="v2-sechead v2-reveal">
+        <div className="v2-sechead">
           <span className="v2-secnum">[ 04 ]</span>
           <h2 className="v2-sectitle">
             Compare tools
           </h2>
+          <Link className="all-tasks" href="/compare">All comparisons →</Link>
           <span className="v2-secmeta">
             {"// "}COMPARISONS · TWO TOOLS, HEAD-TO-HEAD
           </span>
@@ -318,7 +227,7 @@ export default function Directory({ textures = true }: { textures?: boolean }) {
               prefetch={false}
               key={c.slug}
               href={`/compare/${c.slug}`}
-              className="v2-duel v2-reveal"
+              className="v2-duel"
             >
               <i className="v2-cb v2-cb-tl" />
               <i className="v2-cb v2-cb-tr" />
@@ -348,7 +257,7 @@ export default function Directory({ textures = true }: { textures?: boolean }) {
       {/* ════ TRANSMISSION (newsletter) ════ */}
       <section className="v2-sec v2-sec-dark v2-sec-news">
         <div className="v2-hero-grid v2-grid-faint" aria-hidden="true" />
-        <NewsletterSignup secnum="[ 05 ]" className="v2-reveal" />
+        <NewsletterSignup secnum="[ 05 ]" />
       </section>
 
       {/* ════ FOOTER CONSOLE ════ */}

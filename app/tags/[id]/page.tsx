@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
-import { ALL_TAGS, toolsByTag, tagLabel, tagKind, slugify } from "@/lib/tags";
+import { activeTags, toolsByTag, tagLabel, tagKind, slugify } from "@/lib/tags";
 
 const KIND_LABEL: Record<string, string> = {
   "use-case": "Use case",
@@ -14,7 +14,7 @@ const KIND_LABEL: Record<string, string> = {
 
 export function generateStaticParams() {
   // Only build pages for tags that actually carry tools.
-  return ALL_TAGS.filter((t) => toolsByTag(t.id).length > 0).map((t) => ({ id: t.id }));
+  return activeTags().map((t) => ({ id: t.id }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -25,6 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const title = `Best AI Tools for ${label} — HowToUseMyAI`;
   const description = `${tools.length} AI tools for ${label.toLowerCase()}, each with a plain-English guide on exactly how to use it. Compare free and paid options.`;
   return {
+    alternates: { canonical: `/tags/${id}` },
     title,
     description,
     openGraph: { title, description, type: "website" },
@@ -57,9 +58,9 @@ export default async function TagPage({ params }: { params: Promise<{ id: string
         <div className="v2-pagehead">
           <div className="v2-crumb">
             <Link href="/">HOME</Link>
-            <i>//</i>
+            <i aria-hidden="true">{"//"}</i>
             <Link href="/tools">TOOLS</Link>
-            <i>//</i>
+            <i aria-hidden="true">{"//"}</i>
             <span className="v2-crumb-cur">{label.toUpperCase()}</span>
           </div>
           <h1 className="v2-pagetitle">{label}</h1>

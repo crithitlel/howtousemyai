@@ -136,11 +136,11 @@ export default async function AlternativesPage({
         <div className="v2-pagehead">
           <div className="v2-crumb">
             <Link href="/">HOME</Link>
-            <i>//</i>
+            <i aria-hidden="true">{"//"}</i>
             <Link href="/tools">TOOLS</Link>
-            <i>//</i>
+            <i aria-hidden="true">{"//"}</i>
             <Link href={`/tools/${slug}`}>{tool.name.toUpperCase()}</Link>
-            <i>//</i>
+            <i aria-hidden="true">{"//"}</i>
             <span className="v2-crumb-cur">ALTERNATIVES</span>
           </div>
           <h1 className="v2-pagetitle">Alternatives to {tool.name}</h1>

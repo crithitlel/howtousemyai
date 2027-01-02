@@ -1,9 +1,11 @@
+import ComparisonBrowser from "./ComparisonBrowser";
 import Link from "next/link";
 import type { Metadata } from "next";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/compare" },
   title: "AI Tool Comparisons — HowToUseMyAI",
   description: "Side-by-side comparisons of the top AI tools. Find out which AI is best for writing, coding, image generation, SEO, and more.",
   openGraph: {
@@ -81,7 +83,7 @@ export default function CompareIndexPage() {
         <div className="v2-pagehead">
           <div className="v2-crumb">
             <Link href="/">HOME</Link>
-            <i>//</i>
+            <i aria-hidden="true">{"//"}</i>
             <span className="v2-crumb-cur">COMPARE</span>
           </div>
           <h1 className="v2-pagetitle">Compare AI tools</h1>
@@ -89,20 +91,7 @@ export default function CompareIndexPage() {
           
         </div>
 
-        <div className="v2-duels v2-duels-page">
-          {COMPARISONS.map(({ slug, tool1, tool2, category }, i) => (
-            <Link key={slug} href={`/compare/${slug}`} className="v2-duel">
-              <i className="v2-cb v2-cb-tl" /><i className="v2-cb v2-cb-tr" /><i className="v2-cb v2-cb-bl" /><i className="v2-cb v2-cb-br" />
-              <span className="v2-duel-top"><span>PAIR {String(i + 1).padStart(2, "0")}</span><span>{category}</span></span>
-              <div className="v2-duel-body">
-                <span className="v2-duel-side">{tool1}</span>
-                <span className="v2-duel-vs"><i />VS<i /></span>
-                <span className="v2-duel-side">{tool2}</span>
-              </div>
-              <span className="v2-duel-link">Compare →</span>
-            </Link>
-          ))}
-        </div>
+        <ComparisonBrowser pairs={COMPARISONS} />
       </main>
 
       <SiteFooter />

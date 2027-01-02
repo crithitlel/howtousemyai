@@ -216,7 +216,7 @@ export default function HeroSearch({
             }
             role="combobox"
             aria-expanded={sugOpen && suggestions.length > 0}
-            aria-controls="v2-sug-list"
+            aria-controls={sugOpen && suggestions.length ? "v2-sug-list" : undefined}
             autoComplete="off"
           />
           <button
@@ -249,8 +249,6 @@ export default function HeroSearch({
       {sugOpen && suggestions.length > 0 && (
         <div
           className="v2-sug"
-          id="v2-sug-list"
-          role="listbox"
           style={
             sugRect
               ? {
@@ -267,27 +265,31 @@ export default function HeroSearch({
             Matching tools
             <span className="v2-sug-count">{suggestions.length}</span>
           </div>
-          {suggestions.map((t, i) => (
-            <button
-              key={t.name}
-              id={"tool-option-" + i}
-              role="option"
-              aria-selected={i === sugActive}
-              className={`v2-sug-row ${i === sugActive ? "is-active" : ""}`}
-              onMouseEnter={() => setSugActive(i)}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => router.push(`/tools/${slugify(t.name)}`)}
-            >
-              <span className="v2-sug-ico">{t.icon}</span>
-              <span className="v2-sug-name">{t.name}</span>
-              <span className="v2-sug-meta">
-                {t.category} · {t.pricing}
-              </span>
-              <span className="v2-sug-go">↵</span>
-            </button>
-          ))}
+          <div id="v2-sug-list" role="listbox" aria-label="Matching tools">
+            {suggestions.map((t, i) => (
+              <button
+                key={t.name}
+                id={"tool-option-" + i}
+                role="option"
+                tabIndex={-1}
+                aria-selected={i === sugActive}
+                className={`v2-sug-row ${i === sugActive ? "is-active" : ""}`}
+                onMouseEnter={() => setSugActive(i)}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => router.push(`/tools/${slugify(t.name)}`)}
+              >
+                <span className="v2-sug-ico">{t.icon}</span>
+                <span className="v2-sug-name">{t.name}</span>
+                <span className="v2-sug-meta">
+                  {t.category} · {t.pricing}
+                </span>
+                <span className="v2-sug-go">↵</span>
+              </button>
+            ))}
+          </div>
           <button
             className="v2-sug-foot"
+            tabIndex={-1}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => submit(query)}
           >
